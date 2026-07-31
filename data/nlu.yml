@@ -1,0 +1,242 @@
+version: "3.1"
+
+nlu:
+- intent: sapaan
+  examples: |
+    - halo
+    - hai
+    - selamat pagi
+    - siang bot
+    - permisi
+    - halo chatbot
+    - hai bot
+    - p
+    - assalamualaikum
+    - pagi bot
+    - woi
+
+- intent: mulai_kuesioner
+  examples: |
+    - saya ingin mulai kuesioner
+    - mulai cek risiko
+    - kuesioner prediabetes
+    - mulai skrining
+    - mau isi kuesioner dong
+    - tes prediabetes chatbot
+    - mulai kuisioner
+    - siap
+    - siap dong
+    - saya siap
+    - yuk mulai ngobrol
+    - boleh yuk
+    - mau cek kesehatan dong
+    - gas mulai
+    - oke siap
+    - ya saya siap
+    - mulai aja bot
+    - yuk
+    - gas
+    - ayo mulai
+    - langsung aja
+    - cepet
+
+- intent: inform
+  examples: |
+    - 17 tahun
+    - 21 tahun
+    - Laki-laki
+    - Perempuan
+    - Normal
+    - Prediabetes
+    - Diabetes
+    - Sering haus
+    - Mudah lelah
+    - Kurang dari Rp 15.000
+    - Rp 15.000 - Rp 30.000
+    - Setelah 00.00
+    - Sedang
+    - Tinggi
+    - SMP
+    - anak SMP kelas 8
+    - SMA
+    - SMK
+    - anak sma kelas 11
+    - S1
+    - Mahasiswa
+    - Kuliah S1
+    - saya masih pelajar SMP
+    - sekarang sekolah SMA
+    - Di rumah orang tua / keluarga
+    - tinggal sama orang tua
+    - Kos / asrama / kontrakan
+    - ngekos bot
+    - di asrama sekolah
+    - rumah sendiri
+    - Lainnya
+    - ikut wali
+    - tinggal di pondok
+    - 65 kg
+    - berat saya 50kg
+    - 75 kilo
+    - 52
+    - 165 cm
+    - tinggi saya 170cm
+    - 155
+    - 160
+    - Tidak tahu
+    - Belum pernah
+    - Ya, Ayah/Ibu
+    - Kakak / Adik
+    - Kakek / Nenek
+    - Paman / Bibi
+    - Tidak ada
+    - Ada riwayat keluarga
+    - Ya, ada keturunan
+    - Tidak ada riwayat keluarga
+    - Setiap hari
+    - 3-5 kali seminggu
+    - 1-2 kali seminggu
+    - Jarang atau tidak pernah
+    - Tidak pernah (0 hari)
+    - 1-2 hari
+    - 3-4 hari
+    - 5 hari atau lebih
+    - Nasi goreng
+    - Bakso dan mie ayam
+    - /inform{"slot_tingkat_stres":"Rendah"}
+    - /inform{"slot_tingkat_stres":"Sedang"}
+    - /inform{"slot_tingkat_stres":"Tinggi"}
+    - Tidak ada alergi
+    - Saya tidak punya alergi makanan
+    - udang
+    - seafood
+    - kacang tanah
+    - telur dan susu sapi
+    - ikan laut
+
+- intent: tanya_risiko_makanan
+  examples: |
+    - apakah [nasi putih](makanan) aman untuk prediabetes?
+    - bagaimana tingkat risiko dari [jagung pipil](makanan)?
+    - kalau makan [biskuit regal](makanan) bahaya gaa?
+    # --- TAMBAHKAN POLA REALISTIS ANDA DI SINI ---
+    - kalau saya makan [lele goreng](makanan) gimana aman engga ya?
+    - kalau saya makan [ayam geprek](makanan) gimana aman engga ya?
+    - kalau saya makan [biskuit](makanan) gimana aman engga ya?
+    - aman engga ya kalau saya makan [mie goreng](makanan)?
+    - cek glikemik index [roti tawar putih](makanan) dong
+    - apakah [madu alami](makanan) risikonya tinggi?
+    - tingkat risiko [singkong rebus](makanan) itu apa ya?
+    - tanyain risiko [mie instan](makanan)
+    - aman ga kalau saya makan [kentang goreng](makanan)?
+    - apakah [beras merah](makanan) aman?
+    - cek risiko [bubur ayam](makanan)
+    - [roti gandum](makanan) aman ga?
+    - [ketoprak](makanan)
+    - [pempek](makanan)
+    - [bakso](makanan)
+    - [siomay](makanan)
+    - [sate](makanan)
+    - [martabak](makanan)
+    - [gulai](makanan)
+    - [rendang](makanan)
+    - kalau [gado-gado](makanan) gimana?
+    - indeks glikemik [mangga](makanan) berapa?
+    - saya mau makan [soto ayam](makanan) boleh gaa?
+    - apakah [brem](makanan) aman engga?
+    - kalau [gula jawa](makanan) aman ga?
+    - [madu](makanan) itu bahaya engga buat prediabetes?
+    - risiko makan [boba](makanan)
+    - apakah aman makan [gorengan](makanan)
+
+- intent: minta_rekomendasi_makanan
+  examples: |
+    - apa rekomendasi makanan untuk saya?
+    - menu makanan apa yang aman buat saya?
+    - rekomendasi makanan kustom
+    - makanan sehat untuk kondisi saya apa ya?
+    - berikan saran pola makan berdasarkan hasil kuesioner saya
+    - menu diet yang cocok buat tubuh saya apa bot?
+    - saya ingin kamu merekomendasikan makanan yang bisa untuk mengurangi berat badan saya
+    - makanan untuk menurunkan berat badan
+
+- intent: tanya_boleh_diet
+  examples: |
+    - diet [Intermittent Fasting](nama_diet_dicari) itu boleh saya ambil engga? 
+    - apakah diet [Keto](nama_diet_dicari) aman untuk kondisi saya? 
+    - saya boleh coba diet [Mediterania](nama_diet_dicari) gak bot? 
+    - buat saya, [Diet DASH](nama_diet_dicari) itu bagus atau tidak ya? 
+    - kalau diet [Vegan](nama_diet_dicari) cocok gak buat saya?
+
+- intent: tanya_rekomendasi_diet
+  examples: |
+    - diet apa yang bagus untuk saya ambil ya?
+    - apa rekomendasi diet yang cocok untuk saya?
+    - metode diet apa yang aman buat kondisi saya?
+    - berikan saran pola diet dong bot
+    - jenis diet apa yang paling disarankan buat prediabetes?
+    - saya mau diet, metode diet apa yang aman buat saya?
+    - diet apa yang cocok untuk menurunkan berat badan saya?
+    - tipe diet apa yang aman untuk prediabetes?
+    - tips diet sehat untuk prediabetes apa ya?
+
+- intent: tanya_tips_prediabetes
+  examples: |
+    - apa saja tips untuk prediabetes
+    - cara mencegah diabetes gimana
+    - makanan sehat untuk prediabetes apa ya
+    - tips pola makan sehat
+    - berikan edukasi prediabetes dong
+    - gimana cara mengontrol gula darah
+    - apa pantangan prediabetes?
+    - pencegahan prediabetes bagi remaja
+
+- intent: tanya_penyakit_lain
+  examples: |
+    - kalau untuk penyakit jantung makanan yang aman apa?
+    - obat asam urat apa ya bot?
+    - ramuan herbal untuk kolesterol tinggi
+    - menu diet untuk penderita gagal ginjal
+    - apakah penderita darah tinggi boleh makan ini?
+    - tips menyembuhkan stroke dong bot
+    - obat herbal untuk penyakit tbc apa ya
+    - penderita asma obatnya apa
+
+- intent: terima_kasih
+  examples: |
+    - terima kasih infonya
+    - makasih bot
+    - ok nuhun
+    - sangat membantu
+    - thx infonya chatbot
+    - makasih banyak
+
+- intent: selamat_tinggal
+  examples: |
+    - dadah
+    - bye
+    - saya keluar dulu ya
+    - sampai jumpa
+    - dadah bot
+    - dadah chatbot
+
+- intent: tanya_histori
+  examples: |
+    - lihat history kuesioner saya
+    - tampilkan riwayat skrining saya
+    - cek riwayat kesehatan saya
+    - history kuesioner
+    - lihat histori rekam medis
+
+- intent: minta_rekomendasi_aktivitas
+  examples: |
+    - rekomendasi olahraga yang cocok buat saya dong
+    - aktivitas harian apa yang bagus buat kondisi saya?
+    - olahraga apa yang aman untuk bmi saya?
+    - kasih saran aktivitas olahraga harian
+    - olahraga yang cocok untuk wanita apa ya bot?
+    - olahraga apa yang aman buat menurunkan berat badan?
+    - aktivitas yang disarankan untuk prediabetes apa bot?
+    - beri tahu olahraga harian yang bagus untuk saya
+    - rekomendasi aktivitas fisik harian dong
+    - olahraga yang aman buat lutut apa ya?

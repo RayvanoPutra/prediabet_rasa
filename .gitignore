@@ -1,0 +1,19 @@
+# Folder & File Berat (WAJIB DIABAIKAN)
+venv/
+.venv/
+env/
+ENV/
+rasa_lokal/
+models/
+*.tar.gz
+.rasa/
+
+# File Rahasia & Cache
+.env
+credentials/
+__pycache__/
+*.pyc
+
+# IDE / VS Code
+.vscode/
+.idea/

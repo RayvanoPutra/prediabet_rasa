@@ -1,0 +1,394 @@
+version: "3.1"
+
+intents:
+- sapaan
+- mulai_kuesioner
+- inform
+- minta_rekomendasi_makanan
+- tanya_penyakit_lain
+- terima_kasih
+- tanya_tips_prediabetes
+- selamat_tinggal
+- tanya_risiko_makanan
+- tanya_histori
+- tanya_rekomendasi_diet
+- tanya_boleh_diet
+- minta_rekomendasi_aktivitas
+
+entities:
+- makanan
+- jenis_kelamin
+- gula_darah
+- keluarga_diabetes
+- skor_turunan
+- minuman_manis
+- gorengan
+- sayur_buah
+- olahraga
+- tingkat_stres
+- nama_diet_dicari
+
+slots:
+  userId:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: custom
+
+  makanan:
+    type: text
+    influence_conversation: true
+    mappings:
+    - type: from_entity
+      entity: makanan
+
+  nama_diet_dicari:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: nama_diet_dicari
+
+  slot_skor_bmi:
+    type: float
+    influence_conversation: false
+    mappings:
+    - type: custom
+
+  slot_skor_turunan:
+    type: float
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: skor_turunan
+    - type: custom
+
+  slot_skor_aktivitas:
+    type: float
+    influence_conversation: false
+    mappings:
+    - type: custom
+
+  status_risiko_user:
+    type: text
+    influence_conversation: true
+    mappings:
+    - type: custom
+
+  # --- INTI FORM SLOTS ---
+  slot_jenis_kelamin:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: jenis_kelamin
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_jenis_kelamin
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_jenis_kelamin
+
+  slot_usia:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_usia
+
+  slot_berat:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_berat
+
+  slot_tinggi:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_tinggi
+
+  slot_gula_darah:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: gula_darah
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_gula_darah
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_gula_darah
+
+  slot_tensi:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_tensi
+
+  slot_keluarga_diabetes:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: keluarga_diabetes
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_keluarga_diabetes
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_keluarga_diabetes
+
+  slot_minuman_manis:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: minuman_manis
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_minuman_manis
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_minuman_manis
+
+  slot_gorengan:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: gorengan
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_gorengan
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_gorengan
+
+  slot_sayur_buah:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: sayur_buah
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_sayur_buah
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_sayur_buah
+
+  slot_olahraga:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: olahraga
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_olahraga
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_olahraga
+
+  slot_durasi_tidur:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_durasi_tidur
+
+  slot_tingkat_stres:
+    type: text
+    influence_conversation: false
+    mappings:
+    - type: from_entity
+      entity: tingkat_stres
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_tingkat_stres
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_tingkat_stres
+
+  slot_alergi:
+    type: text
+    influence_conversation: true
+    mappings:
+    - type: from_text
+      conditions:
+      - active_loop: kuesioner_prediabeat_form
+        requested_slot: slot_alergi
+
+forms:
+  kuesioner_prediabeat_form:
+    required_slots:
+    - slot_jenis_kelamin
+    - slot_usia
+    - slot_berat
+    - slot_tinggi
+    - slot_gula_darah
+    - slot_tensi
+    - slot_keluarga_diabetes
+    - slot_minuman_manis
+    - slot_gorengan
+    - slot_sayur_buah
+    - slot_olahraga
+    - slot_durasi_tidur
+    - slot_tingkat_stres
+    - slot_alergi
+
+responses:
+  utter_sapaan:
+  - text: "Halo! Selamat datang di PrediaBeat. 👋 Ada yang bisa saya bantu hari ini?"
+
+  utter_ajakan_kuesioner:
+  - text: " kalau mau tahu seberapa besar risiko prediabetes kamu, yuk kita ngobrol bentar agar tahu kondisi badan kamu seperti apa"
+
+  utter_terima_kasih:
+  - text: "Sama-sama! Senang bisa bantu kamu hari ini. Kalau nanti ada yang mau ditanyakan lagi soal pola makan atau tips kesehatan lainnya, langsung chat aku aja ya. Stay healthy & tetap semangat! 💪✨"
+
+  utter_selamat_tinggal:
+  - text: "Terima kasih banyak ya sudah meluangkan waktu mengobrol dengan Prediabeat. Sampai jumpa lagi, jaga kesehatan dan pola makannya ya! 👋"
+
+  utter_tanya_tips_prediabetes:
+  - text: "Nah, untuk menjaga agar gula darah tetap aman dari risiko prediabetes, ini beberapa tips simpelnya: kurangi konsumsi gula harian, luangkan waktu olahraga minimal 150 menit seminggu, perbanyak serat dari sayur & buah, serta usahakan tidur malam yang cukup sekitar 7-8 jam, ya!"
+
+  utter_tolak_penyakit_lain:
+  - text: "Maaf banget ya... Saat ini ruang lingkup duniaku baru difokuskan untuk membantu edukasi dan deteksi dini seputar Prediabetes saja."
+
+  utter_jawab_rekomendasi_diet:
+  - text: "🤖 **Rekomendasi Program Diet (Pola Makan):**
+
+
+      Berdasarkan kondisi umum prediabetes, jenis diet yang paling direkomendasikan adalah **Diet Rendah Karbohidrat (Low Carb) & Tinggi Serat**.
+
+
+      💡 *Prinsip Utama:* Batasi konsumsi gula pasir, tepung, gorengan, dan nasi putih berlebih. Fokuskan asupan pada karbohidrat kompleks (beras merah/gandum) serta tingkatkan protein (ikan, ayam tanpa kulit, tahu/tempe) untuk menjaga stabilitas hormon insulin Anda."
+
+  utter_ask_slot_jenis_kelamin:
+  - text: "Yuk kita mulai! Pertama-tama, boleh tahu apa jenis kelamin biologismu?"
+    buttons:
+    - title: "👨 Laki-laki"
+      payload: '/inform{{"jenis_kelamin":"Laki-laki"}}'
+    - title: "👩 Wanita"
+      payload: '/inform{{"jenis_kelamin":"Wanita"}}'
+
+  utter_ask_slot_usia:
+  - text: "Oke, sip! Terus kalau boleh tahu, sekarang usiamu berapa tahun? (Ketik angkanya aja ya, misal: 25)"
+
+  utter_ask_slot_berat:
+  - text: "Sip! Sekarang kita beralih ke kondisi fisik ya. Berapa berat badanmu saat ini dalam satuan kilogram (kg)? (Contoh: 60)"
+
+  utter_ask_slot_tinggi:
+  - text: "Wah, oke! Nah, pasangannya nih, kalau tinggi badanmu sendiri berapa centimeter (cm)? (Contoh: 165)"
+
+  utter_ask_slot_gula_darah:
+  - text: "Biar datanya makin valid, bagaimana dengan hasil tes gula darah terakhirmu? Apakah sempat periksa belakangan ini?"
+    buttons:
+    - title: "Belum Pernah Tes"
+      payload: '/inform{{"gula_darah":"belum pernah"}}'
+    - title: "Normal (<100 mg/dL)"
+      payload: '/inform{{"gula_darah":"normal"}}'
+    - title: "Tinggi / Prediabetes (100-125 mg/dL)"
+      payload: '/inform{{"gula_darah":"prediabetes"}}'
+
+  utter_ask_slot_tensi:
+  - text: "Lalu, kalau untuk tekanan darah atau tensi terakhirmu berapa? Kalau misal belum tahu atau lupa, ketik aja 'tidak tahu' ya, santai aja."
+
+  utter_ask_slot_keluarga_diabetes:
+  - text: "Oh ya, di keluarga intimu (seperti orang tua atau saudara kandung), apakah ada yang memiliki riwayat penyakit diabetes?"
+    buttons:
+    - title: "Ya, ada"
+      payload: '/inform{{"keluarga_diabetes":"ya","skor_turunan":1.0}}'
+    - title: "Tidak / Tidak Tahu"
+      payload: '/inform{{"keluarga_diabetes":"tidak","skor_turunan":0.0}}'
+
+  utter_ask_slot_minuman_manis:
+  - text: "Sekarang kita ngobrolin soal kebiasaan sehari-hari, yuk. Seberapa sering biasanya kamu minum boba, kopi susu manis, atau minuman kemasan dalam seminggu?"
+    buttons:
+    - title: "Setiap hari"
+      payload: '/inform{{"minuman_manis":"setiap hari"}}'
+    - title: "Cukup sering (3-5x seminggu)"
+      payload: '/inform{{"minuman_manis":"3-5x seminggu"}}'
+    - title: "Jarang banget / Nggak pernah"
+      payload: '/inform{{"minuman_manis":"jarang"}}'
+
+  utter_ask_slot_gorengan:
+  - text: "Kalau camilan seperti gorengan atau makanan cepat saji (fast food), biasanya seberapa sering kamu konsumsi?"
+    buttons:
+    - title: "Hampir setiap hari"
+      payload: '/inform{{"gorengan":"setiap hari"}}'
+    - title: "Kadang-kadang / Jarang"
+      payload: '/inform{{"gorengan":"jarang"}}'
+
+  utter_ask_slot_sayur_buah:
+  - text: "Nah, kalau porsi makan sayur and buah, apakah sudah rutin kamu konsumsi setiap hari?"
+    buttons:
+    - title: "Ya, selalu rutin"
+      payload: '/inform{{"sayur_buah":"ya"}}'
+    - title: "Masih jarang / Kurang suka"
+      payload: '/inform{{"sayur_buah":"tidak"}}'
+
+  utter_ask_slot_olahraga:
+  - text: "Dalam seminggu, biasanya berapa hari yang sengaja kamu luangkan untuk berolahraga atau aktivitas fisik aktif?"
+    buttons:
+    - title: "Belum sempat / Tidak pernah"
+      payload: '/inform{{"olahraga":"tidak pernah"}}'
+    - title: "Jarang-jarang (1-2 hari)"
+      payload: '/inform{{"olahraga":"1-2 hari"}}'
+    - title: "Rutin (3 hari atau lebih)"
+      payload: '/inform{{"olahraga":"3+ hari"}}'
+
+  utter_ask_slot_durasi_tidur:
+  - text: "Kalau waktu istirahat malam hari, rata-rata berapa jam biasanya kamu tidur dalam semalam? (Contoh: 7)"
+
+  utter_ask_slot_tingkat_stres:
+  - text: "Beban pikiran juga berpengaruh lho. Kira-kira kalau kamu nilai secara jujur, bagaimana tingkat stres harianmu akhir-akhir ini?"
+    buttons:
+    - title: "Aman / Rendah"
+      payload: '/inform{{"tingkat_stres":"rendah"}}'
+    - title: "Biasa aja / Sedang"
+      payload: '/inform{{"tingkat_stres":"sedang"}}'
+    - title: "Lagi lumayan tinggi"
+      payload: '/inform{{"tingkat_stres":"tinggi"}}'
+
+  utter_ask_slot_alergi:
+  - text: "Terakhir nih sebelum aku hitung hasilnya! Kamu punya alergi atau makanan tertentu yang benar-benar harus dihindari nggak? (Misal: udang, kacang, susu, atau kalau nggak ada pantangan langsung ketik 'Tidak ada' ya)"
+
+actions:
+- action_cek_risiko_neo4j
+- action_rekomendasi_makanan_kustom
+- action_hitung_dan_simpan_kuesioner
+- action_tampilkan_semua_histori
+- validate_kuesioner_prediabeat_form
+- action_buka_fitur_kuesioner
+- action_rekomendasi_diet_kustom
+- action_evaluasi_boleh_diet
+- action_rekomendasi_aktivitas
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

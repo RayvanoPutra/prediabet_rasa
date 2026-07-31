@@ -1,0 +1,39 @@
+version: "3.1"
+
+stories:
+- story: Alur dasar tanya tips lalu terima kasih
+  steps:
+  - intent: tanya_tips_prediabetes
+  - action: utter_tanya_tips_prediabetes
+  - intent: terima_kasih
+  - action: utter_terima_kasih
+
+- story: Alur setelah selesai kuesioner, user langsung cek makanan spesifik
+  steps:
+  - action: action_hitung_dan_simpan_kuesioner
+  - intent: tanya_risiko_makanan
+  - action: action_rekomendasi_makanan_kustom
+  - intent: terima_kasih
+  - action: utter_terima_kasih
+
+- story: Alur user meminta rekomendasi menu diet umum lalu pamit
+  steps:
+  - intent: minta_rekomendasi_makanan
+  - action: action_rekomendasi_makanan_kustom
+  - intent: selamat_tinggal
+  - action: utter_selamat_tinggal
+
+- story: Alur user berkonsultasi tentang jenis diet lalu mengucapkan terima kasih
+  steps:
+  - intent: tanya_rekomendasi_diet
+  - action: action_rekomendasi_diet_kustom
+  - intent: terima_kasih
+  - action: utter_terima_kasih
+
+
+- story: Alur user meminta rekomendasi olahraga lalu berterima kasih
+  steps:
+  - intent: minta_rekomendasi_aktivitas
+  - action: action_rekomendasi_aktivitas
+  - intent: terima_kasih
+  - action: utter_terima_kasih

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - PrediaBeat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-emerald-50 h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-96 space-y-5">
+        <h2 class="text-2xl font-bold text-center text-gray-800">Daftar Akun Baru</h2>
+
+        <form id="signUpForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Nama Lengkap</label>
+                <input type="text" id="fullname" required
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Email</label>
+                <input type="email" id="email" required
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Username (Digunakan untuk Chatbot)</label>
+                <input type="text" id="username" required
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Password</label>
+                <input type="password" id="password" required
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+
+            <button type="submit"
+                class="w-full py-2 bg-emerald-400 hover:bg-emerald-500 text-white font-bold rounded-md transition">
+                Daftar Sekarang
+            </button>
+        </form>
+
+        <p class="text-xs text-center text-gray-500">
+            Sudah punya akun? <a href="/login" class="text-emerald-500 font-semibold hover:underline">Login di sini</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('signUpForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Menghubungkan langsung ke API Register Neo4j di app.py
+            fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "sukses") {
+                        alert("Pendaftaran berhasil! Silakan login menggunakan email Anda.");
+                        // DIUBAH: Diarahkan ke rute "/login" Flask bukan "login.html"
+                        window.location.href = "/login";
+                    } else {
+                        alert(data.pesan || "Pendaftaran gagal/Email sudah terdaftar!");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    // FALLBACK TIM TESTING: Jika database offline, tetap alihkan ke login agar testing lancar
+                    alert("Pendaftaran disimulasikan lokal (Database Offline)!");
+                    window.location.href = "/login";
+                });
+        });
+    </script>
+</body>
+
+</html>

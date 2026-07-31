@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrediaBeat — Pantau Gula Darahmu</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/css/home.css') }}">    
+</head>
+
+<body>
+    <div class="ambient"><span></span><span></span></div>
+
+    {% if terautentikasi and username %}
+    <span id="user-active-username" class="hidden" style="display: none;">{{ username }}</span>
+    {% endif %}
+
+    <nav class="nav">
+        <div class="nav-wrap">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+                <span class="nav-brand-name">Dr<b>Predia</b></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/program-diet" class="nav-link">Program Diet</a>
+                <a href="/aktivitas" class="nav-link">Aktivitas</a>
+                <a href = "/scan" class="nav-link">Scan Informasi Gizi</a>
+            </div>
+            <div class="nav-end" id="auth-buttons">
+                <a href="/login" class="btn-nav-in">Masuk</a>
+                <a href="/signup" class="btn-nav-up">Daftar →</a>
+            </div>
+        </div>
+    </nav>
+
+    {% if terautentikasi and data_user is not none %}
+
+    {% if data_user.bmi is none or data_user.bmi == 0 or data_user.bmi == 0.0 %}
+    <div id="modal-user-baru" class="animate__animated animate__fadeIn"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+
+        <div class="animate__animated animate__zoomIn"
+            style="background-color: #ffffff; max-width: 550px; width: 100%; padding: 40px 30px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative; text-align: center; border: 1px solid #e2f0fe;">
+
+            <button type="button" onclick="document.getElementById('modal-user-baru').style.display='none';"
+                style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 24px; cursor: pointer; color: #888888; font-weight: bold; line-height: 1; transition: color 0.2s;"
+                onmouseover="this.style.color='#000'" onmouseout="this.style.color='#888'">&times;</button>
+
+            <div style="font-size: 50px; margin-bottom: 15px;">👋</div>
+            <h3
+                style="margin: 0 0 12px 0; font-weight: 800; color: #013a63; font-size: 24px; font-family: 'Poppins', sans-serif;">
+                Halo, {{ username }}!
+            </h3>
+            <p
+                style="margin: 0 0 25px 0; font-size: 15px; line-height: 1.6; color: #4a5568; font-family: 'Poppins', sans-serif;">
+                Selamat datang di <b>PrediaBeat</b>. Sistem mendeteksi Anda belum melengkapi profil kesehatan harian.
+                Yuk, lengkapi data Anda sekarang agar AI kami dapat menghitung TDEE dan memberikan rekomendasi menu
+                makanan yang akurat!
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 350px; margin: 0 auto;">
+                <a href="{{ url_for('chatbot_page') }}"
+                    style="background-color: #2ec4b6; color: white; padding: 12px 20px; font-size: 15px; font-weight: 600; border-radius: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(46,196,182,0.2); transition: all 0.2s;"
+                    onmouseover="this.style.transform='translateY(-2px)'"
+                    onmouseout="this.style.transform='translateY(0)'">
+                    💬 Isi Otomatis lewat Chatbot
+                </a>
+                <a href="#"
+                    style="background-color: #0077b6; color: white; padding: 12px 20px; font-size: 15px; font-weight: 600; border-radius: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,119,182,0.2); transition: all 0.2s;"
+                    onmouseover="this.style.transform='translateY(-2px)'"
+                    onmouseout="this.style.transform='translateY(0)'">
+                    👤 Isi Manual via Profil
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if data_user.bmi is not none and data_user.bmi > 0 %}
+    <div id="banner-update-berkala" class="animate__animated animate__slideInDown"
+        style="max-width: 900px; margin: 20px auto; padding: 15px 25px; background: linear-gradient(135deg, #fff9db 0%, #fff3bf 100%); color: #856404; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; border: 1px solid #ffe066; z-index: 10;">
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 15px; flex: 1; min-width: 280px;">
+                <div style="font-size: 24px;">⚖️</div>
+                <div>
+                    <h6
+                        style="margin: 0 0 4px 0; font-weight: 700; color: #744210; font-size: 15px; font-family: 'Poppins', sans-serif;">
+                        Waktunya Perbarui Data Kesehatan Anda!
+                    </h6>
+                    <p style="margin: 0; font-size: 13px; color: #8c631c; line-height: 1.4;">
+                        Agar grafik perkembangan dan kalkulasi kalori harian tetap akurat, jangan lupa untuk rutin
+                        perbarui perkembangan <b>Berat Badan Terbaru</b>, <b>Tingkat Aktivitas Harian</b>, atau
+                        <b>Kadar Gula Darah Terakhir (jika ada)</b> Anda.
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <a href="#"
+                    style="background-color: #f59f00; color: white; padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(245,159,0,0.2); transition: background 0.2s;"
+                    onmouseover="this.style.backgroundColor='#e67e22'"
+                    onmouseout="this.style.backgroundColor='#f59f00'">
+                    Update Sekarang →
+                </a>
+                <button type="button" onclick="document.getElementById('banner-update-berkala').style.display='none';"
+                    style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: #856404; font-weight: bold; line-height: 1;">&times;</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+
+    <div id="wrapper-dashboard">
+        <section class="hero">
+            <div class="hero-l">
+                <div id="dashboard-kesehatan" class="hidden" style="width: 100%;"></div>
+
+                <div id="hero-text-default" style="display:flex;flex-direction:column;gap:1.1rem;width:100%;">
+                    <div class="hero-pill">
+                        <div class="dot"></div>Berbasis AI · Gratis untuk Dicoba
+                    </div>
+                    <h1 class="hero-h1">
+                        Pantau Gula Darah<br>
+                        dengan <i>Lebih Mudah</i><br>
+                        &amp;&nbsp;<span class="ora">Cerdas</span>
+                    </h1>
+                    <p class="hero-desc">
+                        Asisten kesehatan pintar yang membantu Anda memantau nutrisi,
+                        mengelola risiko prediabetes, dan membuat keputusan gaya hidup
+                        lebih sehat setiap harinya.
+                    </p>
+                    <div class="hero-cta">
+                        <button id="btn-coba-prediabeat" class="btn-main">
+                            Coba PrediaBeat <span class="arr">→</span>
+                        </button>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat"><span class="stat-v">1.2K+</span><span class="stat-l">Pengguna Aktif</span>
+                        </div>
+                        <div class="stat-div"></div>
+                        <div class="stat"><span class="stat-v">98%</span><span class="stat-l">Kepuasan</span></div>
+                        <div class="stat-div"></div>
+                        <div class="stat"><span class="stat-v">24/7</span><span class="stat-l">Siap Membantu</span>
+                        </div>
+                    </div>
+                    <div class="chips">
+                        <span class="chip">🩺 Skrining Risiko</span>
+                        <span class="chip">🥗 Panduan Nutrisi</span>
+                        <span class="chip">📊 Dashboard BMI</span>
+                        <span class="chip">💬 Chat Realtime</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-r">
+                <div class="mascot-stage">
+                    <div class="ring"></div>
+                    <div class="ring2"></div>
+                    <img src="{{ url_for('static', filename='assets/maskot1.png') }}" alt="Maskot" class="mascot-img">
+                    <div class="fc fc-1">
+                        <div class="fc-ico" style="background:#D1FAE5;">🩸</div>
+                        <div>
+                            <div class="fc-t" style="color:#065f46;">Gula Darah</div>
+                            <div class="fc-s">Terpantau 24/7</div>
+                        </div>
+                    </div>
+                    <div class="fc fc-2">
+                        <div class="fc-ico" style="background:#FFF7ED;">🔥</div>
+                        <div>
+                            <div class="fc-t" style="color:#c2410c;">TDEE Harian</div>
+                            <div class="fc-s">Kalori optimal</div>
+                        </div>
+                    </div>
+                    <div class="fc fc-3">
+                        <div class="fc-ico" style="background:#EEF2FF;">🧬</div>
+                        <div>
+                            <div class="fc-t" style="color:#3730a3;">BMI &amp; Risiko</div>
+                            <div class="fc-s">Analisis cerdas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rekomendasi-section" class="hidden rekom-wrap"></section>
+    </div>
+
+    {% if not terautentikasi %}
+    <section
+        style="background-color: #ffffff; padding: 60px 20px; font-family: 'Poppins', sans-serif; margin-top: 40px; border-top: 1px solid #f3f4f6;">
+        <div
+            style="max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap;">
+
+            <div style="flex: 1; min-width: 300px; display: flex; justify-content: center;">
+                <img src="{{ url_for('static', filename='assets/image 14.png') }}" alt="Mockup PrediaBeat"
+                    style="max-width: 280px; width: 100%; height: auto; filter: drop-shadow(0px 10px 20px rgba(0,0,0,0.08));"
+                    onerror="this.src='https://placehold.co/280x550?text=Mockup+App';">
+            </div>
+
+            <div style="flex: 1.2; min-width: 300px;">
+                <h2 style="font-size: 36px; font-weight: 800; color: #1a1a1a; margin-bottom: 20px; line-height: 1.3;">
+                    Pantau Gula Darah di <span style="color: #f7a072;">Mana Saja!</span>
+                </h2>
+
+                <p style="font-size: 15px; color: #555555; line-height: 1.8; margin-bottom: 30px; text-align: justify;">
+                    Kini PrediaBeat hadir lebih dekat dalam versi aplikasi. Dapatkan notifikasi pengingat makan dan
+                    pantau
+                    asupan nutrisi harianmu langsung dari smartphone, dan Nikmati fitur lengkap mulai dari pemindaian
+                    makanan hingga konsultasi cepat dengan chatbot AI kami yang lebih responsif. Instal sekarang untuk
+                    memulai perjalanan sehatmu.
+                </p>
+
+                <a href="#" style="display: inline-block; text-decoration: none; transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <div
+                        style="background-color: #222222; color: white; display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                        <svg viewBox="0 0 512 512" width="24" height="24" fill="white">
+                            <path
+                                d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58 33.4-60.1-60.1 60.1-60.1 58 33.4c13.1 7.6 21.8 19.7 21.8 36.6s-8.7 29-21.8 36.7zM104.6 499l220.7-126.8-60.1-60.1L104.6 499z" />
+                        </svg>
+                        <div style="text-align: left; line-height: 1.2;">
+                            <span
+                                style="font-size: 10px; display: block; text-transform: uppercase; color: #aaaaaa; font-family: sans-serif;">GET
+                                IT ON</span>
+                            <span style="font-size: 16px; font-weight: 700; font-family: sans-serif;">Google Play</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </section>
+    {% endif %}
+
+    <footer
+        style="background-color: #111111; color: #ffffff; padding: 60px 40px; position: relative; font-family: 'Poppins', sans-serif; overflow: hidden; border-top: 1px solid #222222;">
+
+        <div
+            style="position: absolute; bottom: -40px; left: -40px; width: 160px; height: 160px; border: 25px solid #2ec4b6; border-radius: 50%; opacity: 0.8; pointer-events: none;">
+        </div>
+
+        <div
+            style="position: absolute; bottom: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 0 100px 120px; border-color: transparent transparent #2ec4b6 transparent; opacity: 0.8; pointer-events: none;">
+        </div>
+        <div
+            style="position: absolute; bottom: 0; right: 40px; width: 0; height: 0; border-style: solid; border-width: 0 0 120px 140px; border-color: transparent transparent #206a5d transparent; opacity: 0.5; pointer-events: none;">
+        </div>
+
+        <div
+            style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; position: relative; z-index: 2;">
+
+            <div style="flex: 1; min-width: 280px; display: flex; align-items: center; gap: 20px;">
+                <img src="{{ url_for('static', filename='assets/maskot1.png') }}" alt="Maskot PrediaBeat"
+                    style="max-width: 100px; height: auto;">
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <p
+                        style="margin: 0; font-size: 15px; font-weight: 400; color: #e0e0e0; max-width: 300px; line-height: 1.5;">
+                        Teman cerdasmu menjaga gula darah tetap seimbang.
+                    </p>
+                    <a href="#"
+                        style="display: inline-block; text-decoration: none; width: fit-content; transition: transform 0.2s;"
+                        onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <div
+                            style="background-color: #ffffff; color: #111111; display: flex; align-items: center; gap: 10px; padding: 8px 20px; border-radius: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                            <svg viewBox="0 0 512 512" width="18" height="18" fill="#111111">
+                                <path
+                                    d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58 33.4-60.1-60.1 60.1-60.1 58 33.4c13.1 7.6 21.8 19.7 21.8 36.6s-8.7 29-21.8 36.7zM104.6 499l220.7-126.8-60.1-60.1L104.6 499z" />
+                            </svg>
+                            <span style="font-size: 13px; font-weight: 600; font-family: sans-serif;">Download di Play
+                                Store</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-divider"
+                style="display: flex; flex-direction: column; align-items: center; height: 140px; justify-content: space-between; position: relative;">
+                <div
+                    style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid #ffffff;">
+                </div>
+                <div style="width: 1px; background-color: rgba(255, 255, 255, 0.3); flex-grow: 1; margin: 4px 0;">
+                </div>
+                <div style="width: 8px; height: 8px; background-color: #ffffff; border-radius: 50%;"></div>
+            </div>
+
+            <div
+                style="flex: 1; min-width: 280px; text-align: right; display: flex; flex-direction: column; gap: 10px; justify-content: center;">
+                <a href="#"
+                    style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; opacity: 0.9; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">Tentang Kami (Tim
+                    Riset)</a>
+                <a href="#"
+                    style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; opacity: 0.9; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">Panduan Pengguna</a>
+                <a href="#"
+                    style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; opacity: 0.9; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">FAQ</a>
+                <a href="mailto:support@prediabeat.com"
+                    style="color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 500; opacity: 0.9; margin-bottom: 5px; transition: opacity 0.2s;"
+                    onmouseover="this.style.opacity='1'"
+                    onmouseout="this.style.opacity='0.9'">support@prediabeat.com</a>
+
+                <p style="margin: 0; font-size: 13px; color: #aaaaaa; font-weight: 400; margin-top: 5px;">
+                    &copy; 2026 PrediaBeat. Created by Team Riset
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    <div id="wrapper-profil" class="hidden"
+        style="max-width: 600px; margin: 40px auto; padding: 24px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+        <h2 style="margin-bottom: 6px; color: #111827; display: flex; align-items: center; gap: 8px;">👤 Data Kesehatan
+            &amp; Profil</h2>
+        <p style="font-size: 0.85rem; color: #6B7280; margin-bottom: 24px;">Perbarui data fisik Anda untuk kalkulasi
+            ulang target kalori dan pantangan makanan harian tanpa kuesioner ulang.</p>
+
+        <form id="form-biodata-kesehatan" style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+                <div>
+                    <label
+                        style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151;">Usia
+                        (Tahun)</label>
+                    <input type="number" id="profile-usia" placeholder="Contoh: 35"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.95rem;"
+                        required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                    <label
+                        style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151;">Berat
+                        Badan (kg)</label>
+                    <input type="number" id="profile-berat" placeholder="Contoh: 70"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.95rem;"
+                        required>
+                </div>
+                <div>
+                    <label
+                        style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151;">Tinggi
+                        Badan (cm)</label>
+                    <input type="number" id="profile-tinggi" placeholder="Contoh: 165"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.95rem;"
+                        required>
+                </div>
+            </div>
+
+            <div style="margin-top: 8px;">
+                <label
+                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: #374151;">🚫
+                    Pantangan Makanan / Alergi</label>
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F9FAFB; padding: 14px; border-radius: 8px; border: 1px solid #F3F4F6;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" value="seafood" class="pantangan-check" style="width:16px; height:16px;">
+                        🦐 Seafood
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" value="daging_merah" class="pantangan-check"
+                            style="width:16px; height:16px;"> 🥩 Daging Merah
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" value="susu" class="pantangan-check" style="width:16px; height:16px;"> 🥛
+                        Susu &amp; Olahan
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" value="manis" class="pantangan-check" style="width:16px; height:16px;">
+                        🍩 Manis / Gula Tinggi
+                    </label>
+                </div>
+            </div>
+
+            <div style="margin-top: 8px;">
+                <label
+                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151;">🥗
+                    Target / Jenis Diet</label>
+                <select id="profile-diet"
+                    style="width: 100%; padding: 10px 14px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.95rem; background-color: white;">
+                    <option value="normal">Sesuai Rekomendasi AI (Default)</option>
+                    <option value="low_carb">Rendah Karbohidrat (Low Carb)</option>
+                    <option value="high_protein">Tinggi Protein</option>
+                    <option value="keto">Ketogenik (Keto)</option>
+                    <option value="vegetarian">Vegetarian</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 14px;">
+                <button type="submit"
+                    style="flex: 2; padding: 12px; background: #10B981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Simpan
+                    Perubahan</button>
+                <button type="button" onclick="kembaliKeDashboard()"
+                    style="flex: 1; padding: 12px; background: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; border-radius: 8px; font-weight: 600;">Batal</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-overlay" id="food-modal">
+        <div class="modal-box">
+            <img id="m-img" class="modal-img" src="" alt="">
+            <div class="modal-body">
+                <div>
+                    <span id="m-kat" class="modal-kat"></span>
+                    <h3 id="m-name" class="modal-name" style="margin-top:6px;"></h3>
+                    <div id="m-grade"
+                        style="font-weight: bold; font-size: 0.9rem; margin: 6px 0; display: inline-block; padding: 2px 8px; border-radius: 4px;">
+                    </div>
+                    <p class="modal-waktu-text">Jadwal Rekomendasi: <span id="m-waktu"></span></p>
+                </div>
+                <div class="modal-stats">
+                    <div class="ms">
+                        <div id="m-kal" class="ms-v"></div>
+                        <div class="ms-l">Kalori</div>
+                    </div>
+                    <div class="ms">
+                        <div id="m-karbo" class="ms-v"></div>
+                        <div class="ms-l">Karbohidrat</div>
+                    </div>
+                    <div class="ms">
+                        <div id="m-prot" class="ms-v"></div>
+                        <div class="ms-l">Protein</div>
+                    </div>
+                </div>
+                <div class="modal-tips">
+                    <div class="modal-tips-title">💡 Tips Sehat</div>
+                    <p id="m-tips" class="modal-tips-body"></p>
+                </div>
+            </div>
+
+            <div class="modal-footer"
+                style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-top: 1px solid #E5E7EB; background: #F9FAFB;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; text-align: left;">
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.8rem; font-weight: 600; color: #4B5563; margin-bottom: 4px;">Jadwal
+                            Makan Realisasi</label>
+                        <select id="log-waktu-makan"
+                            style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.9rem; background: white;">
+                            <option value="Sarapan Pagi">🌅 Sarapan Pagi</option>
+                            <option value="Makan Siang" selected>☀️ Makan Siang</option>
+                            <option value="Makan Malam">🌙 Makan Malam</option>
+                            <option value="Camilan">🍪 Camilan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.8rem; font-weight: 600; color: #4B5563; margin-bottom: 4px;">Jumlah
+                            Porsi Dimakan</label>
+                        <input type="number" id="log-jumlah-porsi" min="1" value="1"
+                            style="width: 100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.9rem; text-align: center;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; width: 100%; margin-top: 4px;">
+                    <button class="btn-close-modal" onclick="closeModal()"
+                        style="flex: 1; padding: 10px; background: #E5E7EB; color: #4B5563; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        Tutup Detail
+                    </button>
+                    <button type="button" onclick="aksiCatatMakanan()"
+                        style="flex: 2; padding: 10px; background: #10B981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s;"
+                        onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10B981'">
+                        ➕ Catat ke Log Harian
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP JURNAL DIET HARIAN -->
+    <div id="modal-jurnal-harian"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; padding: 15px; backdrop-filter: blur(4px);">
+        <div
+            style="background: white; width: 100%; max-width: 480px; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto;">
+    
+            <!-- Header Modal -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #F3F4F6; padding-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 16px; color: #1F2937; font-weight: 700;">📝 Jurnal Konsumsi & Aktivitas
+                </h3>
+                <button onclick="tutupModalJurnal()"
+                    style="background: none; border: none; font-size: 20px; color: #9CA3AF; cursor: pointer;">&times;</button>
+            </div>
+    
+            <!-- Form Konten -->
+            <form id="form-jurnal-diet" onsubmit="simpanJurnalLengkap(event)">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+    
+                    <div>
+                        <label
+                            style="display:block; font-size: 12px; font-weight: 700; color: #4B5563; margin-bottom: 4px;">🌅
+                            Sarapan Pagi</label>
+                        <input type="text" id="jurnal-sarapan" placeholder="Misal: Oatmeal + Pisang"
+                            style="width:100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;">
+                    </div>
+    
+                    <div>
+                        <label
+                            style="display:block; font-size: 12px; font-weight: 700; color: #4B5563; margin-bottom: 4px;">☀️
+                            Makan Siang</label>
+                        <input type="text" id="jurnal-siang" placeholder="Misal: Nasi Merah + Dada Ayam"
+                            style="width:100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;">
+                    </div>
+    
+                    <div>
+                        <label
+                            style="display:block; font-size: 12px; font-weight: 700; color: #4B5563; margin-bottom: 4px;">🌙
+                            Makan Malam</label>
+                        <input type="text" id="jurnal-malam" placeholder="Misal: Salad Sayur + Telur Rebus"
+                            style="width:100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;">
+                    </div>
+    
+                    <div>
+                        <label
+                            style="display:block; font-size: 12px; font-weight: 700; color: #4B5563; margin-bottom: 4px;">🍎
+                            Camilan / Selingan</label>
+                        <input type="text" id="jurnal-camilan" placeholder="Misal: Kacang Almond 1 genggam"
+                            style="width:100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px;">
+                    </div>
+    
+                    <div style="border-top: 1px dashed #E5E7EB; padding-top: 12px;">
+                        <label
+                            style="display:block; font-size: 12px; font-weight: 700; color: #4B5563; margin-bottom: 4px;">🏃‍♂️
+                            Aktivitas Fisik / Olahraga</label>
+                        <textarea id="jurnal-aktivitas" rows="2"
+                            placeholder="Misal: Jalan kaki 30 menit / Angkat beban ringan"
+                            style="width:100%; padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 13px; font-family: inherit; resize: none;"></textarea>
+                    </div>
+    
+                </div>
+    
+                <!-- Tombol Aksi -->
+                <div style="margin-top: 24px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" onclick="tutupModalJurnal()"
+                        style="padding: 8px 16px; background: #F3F4F6; color: #4B5563; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">Batal</button>
+                    <button type="submit"
+                        style="padding: 8px 20px; background: #10B981; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">Simpan
+                        Jurnal</button>
+                </div>
+            </form>
+    
+        </div>
+    </div>
+
+    <div id="foodModal"
+        style="display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center;">
+    
+        <div
+            style="background: #ffffff; padding: 24px; border-radius: 20px; max-width: 420px; width: 90%; position: relative; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); font-family: sans-serif;">
+    
+            <span onclick="closeModal()"
+                style="position: absolute; right: 20px; top: 18px; cursor: pointer; font-size: 22px; color: #9CA3AF; font-weight: bold;">&times;</span>
+    
+            <div style="margin-bottom: 20px; padding-right: 20px;">
+                <h2 id="modal-title" style="margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: #1F2937;">Nama
+                    Makanan</h2>
+                <div
+                    style="display: inline-flex; align-items: center; background: #FEF2F2; padding: 4px 10px; border-radius: 6px;">
+                    <span id="modal-cal" style="color: #DC2626; font-weight: 700; font-size: 14px;">🔥 0 kkal</span>
+                </div>
+            </div>
+    
+            <div style="height: 1px; background-color: #F3F4F6; margin-bottom: 16px;"></div>
+    
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                <div
+                    style="background: #EFF6FF; padding: 12px 8px; border-radius: 10px; display: flex; flex-direction: column; align-items: center;">
+                    <span style="font-size: 11px; color: #1E40AF; font-weight: 600; text-transform: uppercase;">🍞
+                        Karbo</span>
+                    <b id="modal-karbo" style="color: #1E40AF; font-size: 16px; font-weight: 700; margin-top: 4px;">0g</b>
+                </div>
+                <div
+                    style="background: #FEF2F2; padding: 12px 8px; border-radius: 10px; display: flex; flex-direction: column; align-items: center;">
+                    <span style="font-size: 11px; color: #991B1B; font-weight: 600; text-transform: uppercase;">🥩
+                        Protein</span>
+                    <b id="modal-protein" style="color: #991B1B; font-size: 16px; font-weight: 700; margin-top: 4px;">0g</b>
+                </div>
+                <div
+                    style="background: #FEF3C7; padding: 12px 8px; border-radius: 10px; display: flex; flex-direction: column; align-items: center;">
+                    <span style="font-size: 11px; color: #92400E; font-weight: 600; text-transform: uppercase;">🥑
+                        Lemak</span>
+                    <b id="modal-lemak" style="color: #92400E; font-size: 16px; font-weight: 700; margin-top: 4px;">0g</b>
+                </div>
+            </div>
+    
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/home.js') }}?v=1.0"></script>
+</body>
+
+</html>

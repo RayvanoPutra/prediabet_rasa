@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack — Jurnal Aktivitas Prediabetes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F4EF;
+    --surface:#FFFFFF;
+    --ink:#17241F;
+    --ink-soft:#5B6B63;
+    --pine:#1F6F5C;
+    --pine-dark:#154F41;
+    --pine-tint:#E7F1EC;
+    --amber:#C98A1D;
+    --amber-tint:#FBF1DD;
+    --brick:#B8433A;
+    --brick-tint:#FBE9E7;
+    --line:#E1E7DF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .font-display{font-family:'Fraunces',serif;}
+  .font-mono{font-family:'JetBrains Mono',monospace;}
+
+  ::selection{ background:var(--pine); color:#fff; }
+
+  :focus-visible{
+    outline:2px solid var(--pine);
+    outline-offset:2px;
+    border-radius:6px;
+  }
+
+  /* subtle grain texture on hero */
+  .grain{
+    position:relative;
+  }
+  .grain::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none;
+    border-radius:inherit;
+  }
+
+  .card-hover{ transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .card-hover:hover{ transform:translateY(-3px); box-shadow:0 12px 28px -12px rgba(23,36,31,0.18); border-color:var(--pine); }
+
+  .btn-primary{
+    background:var(--pine);
+    color:#fff;
+    transition:background .2s ease, transform .15s ease;
+  }
+  .btn-primary:hover{ background:var(--pine-dark); }
+  .btn-primary:active{ transform:scale(0.98); }
+
+  .chip{
+    transition:background .2s ease, color .2s ease, border-color .2s ease;
+    border:1px solid var(--line);
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--pine);
+    border-color:var(--pine);
+    color:#fff;
+  }
+
+  .field{
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .field:focus-within{
+    border-color:var(--pine);
+    box-shadow:0 0 0 4px var(--pine-tint);
+  }
+
+  .skeleton{
+    background:linear-gradient(100deg, #E7EBE4 30%, #F3F5F0 50%, #E7EBE4 70%);
+    background-size:200% 100%;
+    animation:shimmer 1.4s infinite;
+    border-radius:10px;
+  }
+  @keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  .fade-up{ animation:fadeUp .45s ease both; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .pulse-ring{ animation:pulseRing 1.8s ease-out infinite; }
+  @keyframes pulseRing{
+    0%{ box-shadow:0 0 0 0 rgba(31,111,92,0.35); }
+    70%{ box-shadow:0 0 0 10px rgba(31,111,92,0); }
+    100%{ box-shadow:0 0 0 0 rgba(31,111,92,0); }
+  }
+
+  .count-tick{ transition:all .4s cubic-bezier(.2,.8,.2,1); }
+
+  .toast-enter{ animation:toastIn .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes toastIn{ from{opacity:0; transform:translateY(-8px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);} }
+
+  .selected-card{
+    border-color:var(--pine) !important;
+    box-shadow:0 0 0 3px var(--pine-tint);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:#C7D2C8; border-radius:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-[#F1F4EF]/90 border-b" style="border-color:var(--line);">
+    <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:var(--pine);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5 17.5 17.5M4 10l6 6M14 4l6 6"/></svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg font-semibold leading-none">FitTrack</h1>
+          <p class="text-[11px] tracking-wide uppercase" style="color:var(--ink-soft);">Jurnal Aktivitas · Prediabetes</p>
+        </div>
+      </div>
+      <div id="patientChip" class="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full" style="background:var(--surface); border:1px solid var(--line); color:var(--ink-soft);">
+        <span class="w-1.5 h-1.5 rounded-full" style="background:var(--pine);"></span>
+        <span id="patientChipEmail" class="font-mono">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SUMMARY -->
+  <section class="max-w-6xl mx-auto px-5 pt-8">
+    <div class="grain rounded-3xl p-6 sm:p-8 relative overflow-hidden" style="background:var(--pine); color:#fff;">
+      <p class="text-[11px] uppercase tracking-[0.15em] opacity-80 mb-1">Ringkasan sesi ini</p>
+      <div class="flex flex-wrap items-end gap-x-10 gap-y-4">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="statKalori" class="count-tick font-display text-5xl sm:text-6xl font-semibold">0</span>
+            <span class="text-sm opacity-80 mb-1">kkal terbakar</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="statAktivitas" class="count-tick font-display text-3xl sm:text-4xl font-semibold">0</span>
+            <span class="text-sm opacity-80 mb-1">aktivitas dicatat</span>
+          </div>
+        </div>
+        <div class="ml-auto self-center">
+          <p class="text-xs opacity-80 leading-snug max-w-[220px]">Setiap sesi tercatat membantu memantau pola gerak harian Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-5 py-8 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start">
+
+    <!-- LOG FORM -->
+    <div class="lg:sticky lg:top-24">
+      <div class="bg-white rounded-2xl border p-6 shadow-sm" style="border-color:var(--line);">
+        <h2 class="font-display text-xl font-semibold mb-1">Catat aktivitas</h2>
+        <p class="text-sm mb-5" style="color:var(--ink-soft);">Pilih dari katalog di sebelah kanan, atau gunakan menu di bawah ini.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:var(--ink-soft);">Email pengguna</label>
+            <div class="field rounded-xl px-3.5 py-2.5">
+              <input type="email" id="email" value="user_prediabetes@email.com" class="w-full bg-transparent outline-none text-sm font-mono">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:var(--ink-soft);">Aktivitas terpilih</label>
+            <div id="selectedPreview" class="field rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+              <div>
+                <p id="selectedName" class="text-sm font-semibold">Belum ada aktivitas dipilih</p>
+                <p id="selectedSub" class="text-xs" style="color:var(--ink-soft);">Klik kartu di katalog untuk memilih →</p>
+              </div>
+              <span id="selectedMets" class="hidden font-mono text-xs px-2 py-1 rounded-lg" style="background:var(--pine-tint); color:var(--pine-dark);"></span>
+            </div>
+            <select id="pilihAktivitas" class="hidden"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide mb-1.5" style="color:var(--ink-soft);">Durasi (menit)</label>
+            <div class="field rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+              <button type="button" onclick="adjustDurasi(-5)" class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-sm font-bold hover:bg-[var(--pine-tint)]" style="color:var(--pine);">−</button>
+              <input type="number" id="durasi" value="30" min="1" class="w-full bg-transparent outline-none text-sm font-mono text-center">
+              <button type="button" onclick="adjustDurasi(5)" class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-sm font-bold hover:bg-[var(--pine-tint)]" style="color:var(--pine);">+</button>
+            </div>
+          </div>
+
+          <button onclick="simpanAktivitas()" id="submitBtn" class="btn-primary w-full font-semibold py-3.5 px-4 rounded-xl shadow-sm text-sm flex items-center justify-center gap-2">
+            <span id="submitLabel">Simpan &amp; hitung kalori</span>
+          </button>
+        </div>
+
+        <div id="notifikasi" class="hidden mt-4"></div>
+      </div>
+    </div>
+
+    <!-- CATALOG -->
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="font-display text-xl font-semibold">Katalog aktivitas</h2>
+        <span id="totalAktivitas" class="text-xs font-mono px-2.5 py-1 rounded-full" style="background:var(--surface); border:1px solid var(--line); color:var(--ink-soft);">0 aktivitas</span>
+      </div>
+
+      <!-- controls -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-5">
+        <div class="field rounded-xl px-3.5 py-2.5 flex items-center gap-2 flex-1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-soft);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="cariAktivitas" placeholder="Cari aktivitas…" class="w-full bg-transparent outline-none text-sm" oninput="renderKatalog()">
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter intensitas">
+          <button class="chip text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap" data-filter="Semua" aria-pressed="true" onclick="setFilter('Semua')">Semua</button>
+          <button class="chip text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap" data-filter="Rendah" aria-pressed="false" onclick="setFilter('Rendah')">Rendah</button>
+          <button class="chip text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap" data-filter="Sedang" aria-pressed="false" onclick="setFilter('Sedang')">Sedang</button>
+          <button class="chip text-xs font-semibold px-3.5 py-2.5 rounded-xl whitespace-nowrap" data-filter="Tinggi" aria-pressed="false" onclick="setFilter('Tinggi')">Tinggi</button>
+        </div>
+      </div>
+
+      <div id="demoBanner" class="hidden mb-4 text-xs px-4 py-3 rounded-xl flex items-center gap-2" style="background:var(--amber-tint); color:#7A5710; border:1px solid #EED9A8;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="shrink-0"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>Tidak dapat terhubung ke API lokal (<span class="font-mono">127.0.0.1:5000</span>). Menampilkan data contoh agar Anda tetap dapat melihat tampilan ini.</span>
+      </div>
+
+      <div id="containerKatalog" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="emptyState" class="hidden text-center py-14 px-6 rounded-2xl border border-dashed" style="border-color:var(--line);">
+        <p class="font-display text-lg font-semibold mb-1">Tidak ada aktivitas yang cocok</p>
+        <p class="text-sm" style="color:var(--ink-soft);">Coba kata kunci lain atau ubah filter intensitas.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:5000/api";
+    let semuaAktivitas = [];
+    let aktivitasTerpilih = null;
+    let filterAktif = "Semua";
+    let sesiKalori = 0;
+    let sesiAktivitas = 0;
+
+    const INTENSITY_META = {
+      Rendah: { color:"#4C8B6C", tint:"#EAF3EE", label:"Rendah" },
+      Sedang: { color:"#C98A1D", tint:"var(--amber-tint)", label:"Sedang" },
+      Tinggi: { color:"#B8433A", tint:"var(--brick-tint)", label:"Tinggi" },
+      Low:    { color:"#4C8B6C", tint:"#EAF3EE", label:"Rendah" },
+      Moderate:{ color:"#C98A1D", tint:"var(--amber-tint)", label:"Sedang" },
+      High:   { color:"#B8433A", tint:"var(--brick-tint)", label:"Tinggi" },
+    };
+
+    function intensityKey(str){
+      if(!str) return "Sedang";
+      if(str.includes("Tinggi") || str.includes("High")) return "Tinggi";
+      if(str.includes("Rendah") || str.includes("Low")) return "Rendah";
+      return "Sedang";
+    }
+
+    function metsGauge(mets, colorHex){
+      const val = Math.min(parseFloat(mets) || 0, 12);
+      const pct = Math.max(val / 12, 0.04);
+      const circumference = 2 * Math.PI * 16;
+      const offset = circumference * (1 - pct);
+      return `
+        <svg width="44" height="44" viewBox="0 0 40 40" class="shrink-0">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#EEF1EA" stroke-width="4"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="${colorHex}" stroke-width="4"
+            stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+            transform="rotate(-90 20 20)"/>
+          <text x="20" y="23" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="600" fill="${colorHex}">${mets || "–"}</text>
+        </svg>`;
+    }
+
+    window.onload = async function() {
+      document.getElementById('patientChip').classList.remove('hidden');
+      document.getElementById('email').addEventListener('input', (e)=>{
+        document.getElementById('patientChipEmail').textContent = e.target.value || '—';
+      });
+      document.getElementById('patientChipEmail').textContent = document.getElementById('email').value;
+      await muatAktivitas();
+    };
+
+    function adjustDurasi(delta){
+      const el = document.getElementById('durasi');
+      const next = Math.max(1, (parseInt(el.value)||0) + delta);
+      el.value = next;
+    }
+
+    function setFilter(f){
+      filterAktif = f;
+      document.querySelectorAll('.chip').forEach(btn=>{
+        btn.setAttribute('aria-pressed', btn.dataset.filter === f ? 'true':'false');
+      });
+      renderKatalog();
+    }
+
+    async function muatAktivitas() {
+      const container = document.getElementById('containerKatalog');
+      container.innerHTML = Array.from({length:4}).map(()=>`
+        <div class="rounded-xl border p-5" style="border-color:var(--line);">
+          <div class="skeleton h-4 w-2/3 mb-3"></div>
+          <div class="skeleton h-3 w-1/3 mb-4"></div>
+          <div class="skeleton h-8 w-full"></div>
+        </div>`).join('');
+
+      try {
+        const respon = await fetch(`${API_URL}/aktivitas/daftar`);
+        const hasil = await respon.json();
+        if (hasil.status === "sukses") {
+          semuaAktivitas = hasil.data;
+          document.getElementById('demoBanner').classList.add('hidden');
+        } else {
+          throw new Error("respon tidak sukses");
+        }
+      } catch (error) {
+        console.warn("Tidak dapat memuat dari API, menampilkan data contoh:", error);
+        semuaAktivitas = dataContoh();
+        document.getElementById('demoBanner').classList.remove('hidden');
+      }
+      renderKatalog();
+    }
+
+    function renderKatalog(){
+      const q = (document.getElementById('cariAktivitas').value || "").toLowerCase().trim();
+      let list = semuaAktivitas.filter(item => {
+        const cocokCari = item.nama.toLowerCase().includes(q) || (item.subtipe||"").toLowerCase().includes(q);
+        const cocokFilter = filterAktif === "Semua" || intensityKey(item.intensitas) === filterAktif;
+        return cocokCari && cocokFilter;
+      });
+
+      document.getElementById('totalAktivitas').textContent = `${semuaAktivitas.length} aktivitas`;
+
+      const selectBox = document.getElementById('pilihAktivitas');
+      selectBox.innerHTML = '<option value="">-- Pilih Aktivitas Fisik --</option>';
+      semuaAktivitas.forEach(item => {
+        let opsi = document.createElement('option');
+        opsi.value = item.nama;
+        opsi.setAttribute('data-subtipe', item.subtipe);
+        opsi.textContent = item.display_name;
+        selectBox.appendChild(opsi);
+      });
+
+      const container = document.getElementById('containerKatalog');
+      const empty = document.getElementById('emptyState');
+
+      if(list.length === 0){
+        container.innerHTML = "";
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = list.map((item, i) => {
+        const key = intensityKey(item.intensitas);
+        const meta = INTENSITY_META[key];
+        const isSelected = aktivitasTerpilih && aktivitasTerpilih.nama === item.nama;
+        return `
+        <button type="button"
+          onclick='pilihKartu(${JSON.stringify(item).replace(/'/g,"&#39;")})'
+          class="fade-up card-hover text-left bg-white rounded-xl border p-5 relative ${isSelected ? 'selected-card':''}"
+          style="border-color:var(--line); animation-delay:${Math.min(i,8)*40}ms">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="min-w-0">
+              <h3 class="font-display font-semibold text-[15px] leading-snug truncate">${item.nama}</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft);">${item.subtipe && item.subtipe !== "-" ? item.subtipe : "Umum"}</p>
+            </div>
+            ${metsGauge(item.mets, meta.color)}
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" style="background:${meta.tint}; color:${meta.color};">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${meta.color};"></span>
+            ${meta.label}
+          </span>
+        </button>`;
+      }).join('');
+    }
+
+    function pilihKartu(item){
+      aktivitasTerpilih = item;
+      document.getElementById('pilihAktivitas').value = item.nama;
+      document.getElementById('selectedName').textContent = item.nama;
+      document.getElementById('selectedSub').textContent = (item.subtipe && item.subtipe !== "-") ? item.subtipe : "Umum";
+      const metsBadge = document.getElementById('selectedMets');
+      metsBadge.textContent = `${item.mets || '–'} METs`;
+      metsBadge.classList.remove('hidden');
+      document.getElementById('selectedPreview').style.borderColor = 'var(--pine)';
+      renderKatalog();
+    }
+
+    async function simpanAktivitas() {
+      const email = document.getElementById('email').value;
+      const namaAktivitas = document.getElementById('pilihAktivitas').value;
+      const subtipeAktivitas = aktivitasTerpilih ? aktivitasTerpilih.subtipe : null;
+      const durasi = document.getElementById('durasi').value;
+      const notif = document.getElementById('notifikasi');
+
+      if (!namaAktivitas) {
+        notif.classList.remove('hidden');
+        notif.className = "toast-enter mt-4 p-3.5 rounded-xl text-sm flex items-center gap-2";
+        notif.style.background = 'var(--brick-tint)';
+        notif.style.color = '#7A2A24';
+        notif.innerHTML = `<b>Pilih aktivitas terlebih dahulu</b> — klik salah satu kartu di katalog.`;
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      const label = document.getElementById('submitLabel');
+      const originalLabel = label.textContent;
+      btn.disabled = true;
+      btn.style.opacity = "0.75";
+      label.textContent = "Menyimpan…";
+
+      const dataKirim = { email, nama_aktivitas: namaAktivitas, subtipe_aktivitas: subtipeAktivitas, durasi };
+
+      try {
+        const respon = await fetch(`${API_URL}/diet/catat_aktivitas`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dataKirim)
+        });
+        const hasil = await respon.json();
+        tampilkanHasil(hasil);
+      } catch (error) {
+        console.warn("Tidak dapat menghubungi API, mensimulasikan hasil:", error);
+        tampilkanHasil(simulasiHasil(aktivitasTerpilih, durasi));
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        label.textContent = originalLabel;
+      }
+    }
+
+    function tampilkanHasil(hasil){
+      const notif = document.getElementById('notifikasi');
+      notif.classList.remove('hidden');
+
+      if (hasil.status === "sukses") {
+        notif.className = "toast-enter mt-4 p-4 rounded-xl text-sm";
+        notif.style.background = 'var(--pine-tint)';
+        notif.style.color = 'var(--pine-dark)';
+        notif.innerHTML = `
+          <p class="font-bold mb-1.5">✓ ${hasil.pesan}</p>
+          <ul class="space-y-0.5 text-xs opacity-90">
+            <li>Olahraga: <b>${hasil.data.aktivitas}${hasil.data.subtipe ? ' ('+hasil.data.subtipe+')':''}</b></li>
+            <li>Durasi: <b>${hasil.data.durasi}</b></li>
+            <li>Energi terbakar: <b class="font-mono">${hasil.data.kalori_terbakar}</b></li>
+          </ul>`;
+
+        const kaloriNum = parseFloat(String(hasil.data.kalori_terbakar).replace(/[^\d.]/g,'')) || 0;
+        sesiKalori += kaloriNum;
+        sesiAktivitas += 1;
+        document.getElementById('statKalori').textContent = Math.round(sesiKalori);
+        document.getElementById('statAktivitas').textContent = sesiAktivitas;
+      } else {
+        notif.className = "toast-enter mt-4 p-4 rounded-xl text-sm";
+        notif.style.background = 'var(--brick-tint)';
+        notif.style.color = '#7A2A24';
+        notif.innerHTML = `<b>Gagal:</b> ${hasil.pesan}`;
+      }
+    }
+
+    // --- Fallbacks used only when the local API is unreachable, so the design remains explorable ---
+    function dataContoh(){
+      return [
+        { nama:"Jalan Cepat", subtipe:"Outdoor", display_name:"Jalan Cepat (Outdoor)", intensitas:"Rendah", mets:3.5 },
+        { nama:"Bersepeda Santai", subtipe:"Outdoor", display_name:"Bersepeda Santai", intensitas:"Sedang", mets:5.8 },
+        { nama:"Berenang", subtipe:"Gaya Bebas", display_name:"Berenang (Gaya Bebas)", intensitas:"Tinggi", mets:8.3 },
+        { nama:"Yoga", subtipe:"Hatha", display_name:"Yoga (Hatha)", intensitas:"Rendah", mets:2.5 },
+        { nama:"Jogging", subtipe:"-", display_name:"Jogging", intensitas:"Sedang", mets:7.0 },
+        { nama:"Lompat Tali", subtipe:"-", display_name:"Lompat Tali", intensitas:"Tinggi", mets:10.5 },
+      ];
+    }
+    function simulasiHasil(item, durasi){
+      if(!item) return { status:"gagal", pesan:"Aktivitas tidak ditemukan." };
+      const kal = Math.round((parseFloat(item.mets)||4) * 3.5 * 70 / 200 * (parseInt(durasi)||0));
+      return {
+        status:"sukses",
+        pesan:"Aktivitas dicatat (mode contoh — tidak tersambung ke API).",
+        data:{ aktivitas:item.nama, subtipe:item.subtipe, durasi:`${durasi} menit`, kalori_terbakar:`${kal} kkal` }
+      };
+    }
+  </script>
+</body>
+</html>

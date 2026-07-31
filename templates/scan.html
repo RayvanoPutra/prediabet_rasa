@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner Gizi Prediabetes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/css/home.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        #preview {
+            max-width: 100%;
+            margin-top: 15px;
+            display: none;
+            border-radius: 4px;
+        }
+
+        .loading {
+            display: none;
+            color: blue;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        #hasil {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="nav">
+        <div class="nav-wrap">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+                <span class="nav-brand-name">Dr<b>Predia</b></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/program-diet" class="nav-link">Program Diet</a>
+                <a href="/aktivitas" class="nav-link">Aktivitas</a>
+                <a href="/scan" class="nav-link">Scan Informasi Gizi</a>
+            </div>
+            <!-- <div class="nav-end" id="auth-buttons">
+                    <a href="/login" class="btn-nav-in">Masuk</a>
+                    <a href="/signup" class="btn-nav-up">Daftar →</a>
+                </div> -->
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Scan Informasi Gizi</h2>
+
+        <div class="form-group">
+            <label for="nama_produk">Nama Produk</label>
+            <input type="text" id="nama_produk" placeholder="Contoh: Susu UHT Strawberry">
+        </div>
+
+        <div class="form-group">
+            <label for="jenis">Jenis Produk</label>
+            <select id="jenis">
+                <option value="makanan">Makanan (Camilan Padat)</option>
+                <option value="minuman">Minuman (Cairan)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="foto">Ambil Foto Tabel Gizi</label>
+            <input type="file" id="foto" accept="image/*" capture="environment">
+        </div>
+
+        <img id="preview" alt="Pratinjau Gambar">
+
+        <button onclick="prosesDanKirimData()">Pindai & Analisis</button>
+
+        <div id="loading" class="loading">Sedang memproses gambar dengan OCR... Mohon tunggu...</div>
+        <div id="hasil"></div>
+    </div>
+
+    <script>
+        const fotoInput = document.getElementById('foto');
+        const previewImg = document.getElementById('preview');
+
+        // 1. Tampilkan pratinjau gambar saat user selesai foto/pilih gambar
+        fotoInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2. Fungsi utama untuk memproses dan menembak API
+        function prosesDanKirimData() {
+            const file = fotoInput.files[0];
+            const namaProduk = document.getElementById('nama_produk').value || "Produk Tanpa Nama";
+            const jenisProduk = document.getElementById('jenis').value;
+            const loadingDiv = document.getElementById('loading');
+            const hasilDiv = document.getElementById('hasil');
+
+            if (!file) {
+                alert("Silakan ambil foto tabel gizi terlebih dahulu!");
+                return;
+            }
+
+            // FIX: Menghapus .style ganda (sebelumnya loadingDiv.style.style.display)
+            loadingDiv.style.display = 'block';
+            hasilDiv.style.display = 'none';
+
+            // Mengonversi file gambar ke string Base64
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const base64String = reader.result;
+
+                // Data payload JSON yang sesuai dengan kebutuhan app.py Anda
+                const payload = {
+                    "gambar_base64": base64String,
+                    "email": "user_testing@prediabetes.com",
+                    "jenis": jenisProduk,
+                    "nama_produk": namaProduk
+                };
+
+                // Kirim data ke backend Flask Anda
+                fetch('http://127.0.0.1:8085/api/scan_kemasan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        loadingDiv.style.display = 'none';
+                        hasilDiv.style.display = 'block';
+
+                        if (data.status === 'sukses') {
+                            // Set warna UI berdasarkan evaluasi medis pakar
+                            const warnaKondisi = data.analisis_pakar.status_evaluasi === 'Baik' ? '#d4edda' : '#f8d7da';
+                            const warnaTeks = data.analisis_pakar.status_evaluasi === 'Baik' ? '#155724' : '#721c24';
+
+                            hasilDiv.style.backgroundColor = warnaKondisi;
+                            hasilDiv.style.color = warnaTeks;
+
+                            hasilDiv.innerHTML = `
+                        <h3>Hasil Analisis (${data.analisis_pakar.status_evaluasi})</h3>
+                        <p><strong>Gula Terbaca:</strong> ${data.data_terbaca.gula}</p>
+                        <p><strong>Kalori Terbaca:</strong> ${data.data_terbaca.kalori}</p>
+                        <hr>
+                        <p><strong>Saran Medis:</strong> ${data.analisis_pakar.penjelasan_medis}</p>
+                    `;
+                        } else {
+                            hasilDiv.style.backgroundColor = '#fff3cd';
+                            hasilDiv.style.color = '#856404';
+                            hasilDiv.innerHTML = `<h3>Gagal:</h3><p>${data.pesan}</p>`;
+                        }
+                    })
+                    .catch(error => {
+                        loadingDiv.style.display = 'none';
+                        alert("Terjadi kesalahan koneksi ke server Flask!");
+                        console.error(error);
+                    });
+            };
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Progress Diet</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/css/home.css') }}">
+    <style>
+        /* --- UTILITY & BREAKPOINTS RESPONSIVE --- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 12px;
+            /* Padding kecil untuk layar Android */
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 8px 0;
+        }
+
+        .btn-back {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            width: auto;
+        }
+
+        .btn-back:hover {
+            background: #047857;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin: 0 0 6px 0;
+            color: #111827;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin: 0 0 20px 0;
+        }
+
+        /* --- GRID RESPONSIVE (Desktop vs Tablet vs Mobile) --- */
+        .grid-charts {
+            display: grid;
+            grid-template-columns: 1fr;
+            /* Default Mobile: Tumpuk Vertikal */
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Layar Tablet & Desktop Kecil (Min 768px) */
+        @media(min-width: 768px) {
+            body {
+                padding: 24px;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .grid-charts {
+                grid-template-columns: 1.8fr 1.2fr;
+            }
+
+            /* Grafik tren sedikit lebih lebar */
+        }
+
+        .card-chart {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-chart h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+
+        /* Pembungkus canvas agar grafik Chart.js bisa mengecil/membesar secara fleksibel */
+        .chart-box {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+
+        /* --- INTERAKTIF ACCORDION LOG RIWAYAT --- */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .history-item-wrapper {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border-left: 5px solid #10b981;
+            /* Default: Aman (Hijau) */
+            transition: transform 0.15s ease;
+        }
+
+        .history-item-wrapper.surplus {
+            border-left-color: #ef4444;
+        }
+
+        /* Khilaf (Merah) */
+        .history-item-wrapper:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Header yang diklik */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Konten detail yang tersembunyi */
+        .history-detail {
+            max-height: 0;
+            /* Tertutup secara default */
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+            /* Efek slide yang smooth */
+            background-color: #f9fafb;
+            border-top: 1px dashed #e5e7eb;
+        }
+
+        .history-detail-inner {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        /* Icon panah penanda */
+        .arrow-icon {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            transition: transform 0.2s ease;
+        }
+
+        .history-item-wrapper.active .arrow-icon {
+            transform: rotate(90deg);
+            /* Berputar saat aktif */
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="nav">
+        <div class="nav-wrap">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+                <span class="nav-brand-name">Dr<b>Predia</b></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/program-diet" class="nav-link">Program Diet</a>
+                <a href="/aktivitas" class="nav-link">Aktivitas</a>
+                <a href="/scan" class="nav-link">Scan Informasi Gizi</a>
+            </div>
+            <!-- <div class="nav-end" id="auth-buttons">
+                <a href="/login" class="btn-nav-in">Masuk</a>
+                <a href="/signup" class="btn-nav-up">Daftar →</a>
+            </div> -->
+        </div>
+    </nav>
+
+    <div class="container">
+        <button class="btn-back" onclick="location.href='/'">← Beranda</button>
+
+        <h2>📊 Pusat Analisis & Progress Diet</h2>
+        <p class="subtitle">Pantau fluktuasi metabolisme energi dan keseimbangan nutrisi harian Anda.</p>
+
+        <div class="grid-charts">
+            <div class="card-chart">
+                <h3>📈 Tren Asupan Kalori vs Target</h3>
+                <div class="chart-box">
+                    <canvas id="chartTrenKalori"></canvas>
+                </div>
+            </div>
+            <div class="card-chart">
+                <h3>🥗 Rata-rata Komposisi Nutrisi</h3>
+                <div class="chart-box" style="display:flex; justify-content:center;">
+                    <canvas id="chartMakro"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-chart">
+            <h3>📜 Log Riwayat Jurnal Lengkap <span
+                    style="font-size: 0.75rem; color:#9ca3af; font-weight:normal; margin-left:5px;">(Klik baris untuk
+                    detail)</span></h3>
+            <div id="log-history-container" class="history-list">
+                <div style="text-align: center; color: #9ca3af; padding: 20px;">Memuat riwayat...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi toggle accordion untuk membuka/menutup detail riwayat
+        function toggleDetailRiwayat(element) {
+            const wrapper = element.parentElement;
+            const detail = wrapper.querySelector('.history-detail');
+
+            // Tutup item lain jika ingin model single accordion terbuka (opsional)
+            // Di sini kita biarkan user bisa membuka banyak detail sekaligus
+            if (wrapper.classList.contains('active')) {
+                wrapper.classList.remove('active');
+                detail.style.maxHeight = "0";
+            } else {
+                wrapper.classList.add('active');
+                detail.style.maxHeight = detail.scrollHeight + "px"; // Mengatur tinggi sesuai isi konten didalamnya
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const response = await fetch('/api/get_history_diet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const res = await response.json();
+
+                if (res.success && res.history.length > 0) {
+                    const dataGrafik = [...res.history].reverse();
+
+                    const labelTanggal = dataGrafik.map(item => {
+                        const opsi = { month: 'short', day: 'numeric' };
+                        return new Date(item.tanggal).toLocaleDateString('id-ID', opsi);
+                    });
+                    const dataKaloriMasuk = dataGrafik.map(item => item.kalori_masuk);
+                    const dataTargetKalori = dataGrafik.map(item => item.target_kalori);
+
+                    let totalKarbo = 0, totalProtein = 0, totalLemak = 0;
+                    res.history.forEach(item => {
+                        totalKarbo += item.karbo;
+                        totalProtein += item.protein;
+                        totalLemak += item.lemak;
+                    });
+                    const totalHari = res.history.length;
+
+                    // --- RENDER LINE CHART ---
+                    const ctxLine = document.getElementById('chartTrenKalori').getContext('2d');
+                    new Chart(ctxLine, {
+                        type: 'line',
+                        data: {
+                            labels: labelTanggal,
+                            datasets: [
+                                {
+                                    label: 'Kalori Masuk',
+                                    data: dataKaloriMasuk,
+                                    borderColor: '#10b981',
+                                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                                    fill: true,
+                                    tension: 0.15,
+                                    borderWidth: 2.5
+                                },
+                                {
+                                    label: 'Target Defisit',
+                                    data: dataTargetKalori,
+                                    borderColor: '#ef4444',
+                                    borderDash: [5, 5],
+                                    fill: false,
+                                    pointRadius: 0
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: true, labels: { boxWidth: 12, font: { size: 11 } } } },
+                            scales: { y: { beginAtZero: false } }
+                        }
+                    });
+
+                    // --- RENDER DOUGHNUT CHART ---
+                    const ctxDonut = document.getElementById('chartMakro').getContext('2d');
+                    new Chart(ctxDonut, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Karbo', 'Protein', 'Lemak'],
+                            datasets: [{
+                                data: [
+                                    +(totalKarbo / totalHari).toFixed(1),
+                                    +(totalProtein / totalHari).toFixed(1),
+                                    +(totalLemak / totalHari).toFixed(1)
+                                ],
+                                backgroundColor: ['#f59e0b', '#3b82f6', '#ef4444']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                        }
+                    });
+
+                    // --- RENDER LOG LIST HISTORY WITH ACCORDION ---
+                    const logContainer = document.getElementById('log-history-container');
+                    logContainer.innerHTML = '';
+
+                    res.history.forEach(item => {
+                        const opsiTgl = { year: 'numeric', month: 'long', day: 'numeric' };
+                        const tglFormat = new Date(item.tanggal).toLocaleDateString('id-ID', opsiTgl);
+
+                        const wrapperDiv = document.createElement('div');
+                        wrapperDiv.className = `history-item-wrapper ${item.surplus ? 'surplus' : ''}`;
+
+                        let textStatus = item.surplus
+                            ? `<span style="color:#ef4444; font-weight:700;">⚠️ Surplus +${item.selisih} kkal</span>`
+                            : `<span style="color:#10b981; font-weight:700;">✅ Sisa ${item.selisih} kkal</span>`;
+
+                        // Kalimat edukatif analitik dasar untuk kalori
+                        let tipsEdukasi = item.surplus
+                            ? `Pada hari ini, asupan energi Anda melampaui batas target yang direncanakan sebesar <b>${item.selisih} kkal</b>. Cobalah untuk mengurangi porsi atau tingkatkan intensitas latihan fisik esok hari.`
+                            : `Luar biasa! Target konsistensi diet Anda terjaga dengan baik. Anda berhasil menahan diri di bawah ambang batas sebesar <b>${item.selisih} kkal</b>.`;
+
+                        // Tambahan Evaluasi Klinis Nilai METs khusus Prediabetes jika data olahraga tersedia
+                        let infoMetsKlinis = '';
+                        if (item.nilaiMets) {
+                            let evaluasiMets = "Ringan (Kurang efektif memicu sensitivitas insulin harian)";
+                            let warnaMets = "#6b7280"; // Gray
+                            let bgMets = "#f3f4f6";
+
+                            if (item.nilaiMets >= 6.0) {
+                                evaluasiMets = "Sangat Baik (Otot aktif menyerap glukosa darah secara masif!)";
+                                warnaMets = "#155724"; // Green
+                                bgMets = "#d4edda";
+                            } else if (item.nilaiMets >= 3.0) {
+                                evaluasiMets = "Cukup (Aman untuk menjaga stabilitas sirkulasi kardio)";
+                                warnaMets = "#856404"; // Amber
+                                bgMets = "#fff3cd";
+                            }
+
+                            infoMetsKlinis = `
+                        <div style="margin-top: 10px; padding: 10px; background: ${bgMets}; border-radius: 6px; color: ${warnaMets}; font-size: 0.78rem; line-height: 1.4;">
+                            <b>⚡ Evaluasi Fisik (METs: ${item.nilaiMets}):</b> ${evaluasiMets}
+                                </div>
+                            `;
+                                            }
+
+                                            wrapperDiv.innerHTML = `
+                            <div class="history-header" onclick="toggleDetailRiwayat(this)">
+                                <div>
+                                    <div style="font-weight:700; color:#374151; font-size: 0.9rem;">📅 ${tglFormat}</div>
+                                    <div style="font-size:0.78rem; color:#9ca3af; margin-top:2px;">Klik untuk melihat rincian pangan & olahraga</div>
+                                </div>
+                                <div style="text-align:right; display:flex; align-items:center; gap:12px;">
+                                    <div style="font-size: 0.85rem;">
+                                        <div style="font-weight:700; color:#111827;">${item.kalori_masuk} / ${item.target_kalori} kkal</div>
+                                        <div style="font-size:0.75rem; margin-top:2px;">${textStatus}</div>
+                                    </div>
+                                    <span class="arrow-icon">▶</span>
+                                </div>
+                            </div>
+                            <div class="history-detail">
+                                <div class="history-detail-inner" style="padding: 12px; background: #fafafa; border-radius: 0 0 8px 8px;">
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">
+                                        
+                                        <div style="background: #ffffff; padding: 10px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-size: 0.8rem;">
+                                            <p style="margin: 0 0 6px 0; font-weight: bold; color: #4b5563;">🍽️ Menu Konsumsi:</p>
+                                            <ul style="margin: 0; padding-left: 14px; color: #4b5563; space-y: 2px;">
+                                                <li>Sarapan: <b>${item.sarapan || '-'}</b></li>
+                                                <li>Makan Siang: <b>${item.makan_siang || '-'}</b></li>
+                                                <li>Makan Malam: <b>${item.makan_malam || '-'}</b></li>
+                                                <li>Camilan: <b>${item.camilan || '-'}</b></li>
+                                            </ul>
+                                        </div>
+
+                                        <div style="background: #ffffff; padding: 10px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-size: 0.8rem;">
+                                            <p style="margin: 0 0 6px 0; font-weight: bold; color: #059669;">🏋️‍♂️ Latihan Fisik:</p>
+                                            <ul style="margin: 0; padding-left: 14px; color: #4b5563;">
+                                                <li>Aktivitas: <b>${item.aktivitas || '-'}</b></li>
+                                                <li>Variasi/Subtipe: <i>${item.subtipe_aktivitas || 'Umum'}</i></li>
+                                                <li>Durasi: <b>${item.durasi_menit || 0} menit</b></li>
+                                                <li>Kalori Terbakar: <span style="color:#ea580c; font-weight:bold;">-${item.kalori_terbakar || 0} kkal</span></li>
+                                            </ul>
+                                        </div>
+
+                                    </div>
+
+                                    <div style="margin-bottom: 10px; padding: 8px; background: #ffffff; border-radius: 6px; display: flex; justify-content: space-around; text-align: center; font-size: 0.8rem; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
+                                        <div><b>🍞 Karbohidrat</b><br><span style="color:#f59e0b;font-weight:bold;">${item.karbo}g</span></div>
+                                        <div><b>🥩 Protein</b><br><span style="color:#3b82f6;font-weight:bold;">${item.protein}g</span></div>
+                                        <div><b>🥑 Lemak</b><br><span style="color:#ef4444;font-weight:bold;">${item.lemak}g</span></div>
+                                    </div>
+
+                                    <p style="margin: 0; font-size: 0.8rem; color: #555555; background: #ffffff; padding: 8px; border-radius: 6px;">
+                                        💡 <b>Analisis Energi:</b> ${tipsEdukasi}
+                                    </p>
+                                    
+                                    ${infoMetsKlinis}
+
+                                </div>
+                            </div>
+                        `;
+                        logContainer.appendChild(wrapperDiv);
+                    });
+
+                } else {
+                    document.getElementById('log-history-container').innerHTML = `
+                <div style="text-align:center; padding:30px; color:#9ca3af;">Belum ada catatan aktivitas jurnal harian untuk dianalisis.</div>
+            `;
+                }
+            } catch (err) {
+                console.error("Gagal Render Grafik:", err);
+                document.getElementById('log-history-container').innerHTML = `<div style="color:#ef4444; text-align:center;">Gagal memuat data analisis.</div>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

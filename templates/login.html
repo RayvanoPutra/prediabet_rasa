@@ -1,0 +1,1183 @@
+<!-- <!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login - PrediaBeat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="bg-emerald-50 h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-96 space-y-6">
+        <h2 class="text-2xl font-bold text-center text-gray-800">Login</h2>
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Email</label>
+                <input type="email" id="username" required placeholder="nama@email.com"
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Password</label>
+                <input type="password" id="password" required placeholder="••••••••"
+                    class="w-full mt-1 p-2 border rounded-md focus:outline-emerald-400">
+            </div>
+            <button type="submit"
+                class="w-full py-2 bg-emerald-400 hover:bg-emerald-500 text-white font-bold rounded-md transition">
+                Login
+            </button>
+        </form>
+        <p class="text-xs text-center text-gray-500">
+            Belum punya akun? <a href="/signup" class="text-emerald-500 font-semibold hover:underline">Daftar di
+                sini</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inputEmail = document.getElementById('username').value;
+            const inputPass = document.getElementById('password').value;
+
+            // --- KONFIGURASI PATH GAMBAR MASKOT ---
+            // Silakan sesuaikan path folder tempat Anda menyimpan gambarnya di Flask
+            const MASKOT_SUKSES_URL = "{{ url_for('static', filename='assets/senang.png') }}";
+            const MASKOT_GAGAL_URL = "{{ url_for('static', filename='assets/khawatir.png') }}";
+            const MASKOT_SIZE = 120; // Ukuran lebar/tinggi gambar (pixel)
+            // --------------------------------------
+
+            // Menghubungkan langsung ke API Neo4j di app.py
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: inputEmail,
+                    password: inputPass
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "sukses") {
+                        // Menyimpan email user ke localStorage agar dikenali oleh home.html
+                        localStorage.setItem("userId", inputEmail);
+
+                        // 🟢 SWEETALERT SUKSES DENGAN MASKOT SENANG
+                        Swal.fire({
+                            title: 'Selamat Datang!',
+                            text: 'Selamat datang kembali di sistem kami!',
+                            imageUrl: MASKOT_SUKSES_URL,
+                            imageWidth: MASKOT_SIZE,
+                            imageHeight: MASKOT_SIZE,
+                            imageAlt: 'Maskot Senang',
+                            confirmButtonColor: '#3085d6'
+                        }).then(() => {
+                            // Diarahkan ke rute utama Flask "/" bukan "home.html"
+                            window.location.href = "/";
+                        });
+
+                    } else {
+                        // 🔴 SWEETALERT GAGAL DENGAN MASKOT KHAWATIR/SEDIH
+                        Swal.fire({
+                            title: 'Login Gagal',
+                            text: data.pesan || "Email atau Password salah!",
+                            imageUrl: MASKOT_GAGAL_URL,
+                            imageWidth: MASKOT_SIZE,
+                            imageHeight: MASKOT_SIZE,
+                            imageAlt: 'Maskot Khawatir',
+                            confirmButtonColor: '#d33'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+
+                    // FALLBACK TIM TESTING: Menggunakan Maskot Senang untuk simulasi offline
+                    localStorage.setItem("userId", inputEmail);
+                    Swal.fire({
+                        title: 'Mode Simulasi (Offline)',
+                        text: 'Koneksi ke server gagal, masuk menggunakan mode fallback.',
+                        imageUrl: MASKOT_SENANG,
+                        imageWidth: MASKOT_SIZE,
+                        imageHeight: MASKOT_SIZE,
+                        confirmButtonColor: '#3085d6'
+                    }).then(() => {
+                        window.location.href = "/";
+                    });
+                });
+        });
+    </script>
+</body>
+
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr.Predia — Masuk / Registrasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1E2A32;
+            --ink-soft: #5B6B72;
+            --leaf-deep: #0E8F5E;
+            --leaf: #1FBE7A;
+            --leaf-light: #6FE3A8;
+            --mint-bg: #EFFBF5;
+            --card: #FFFFFF;
+            --ring: rgba(31, 190, 122, 0.18);
+            --shadow: 0 30px 70px -20px rgba(14, 143, 94, 0.28), 0 10px 25px -12px rgba(30, 42, 50, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background: radial-gradient(circle at 12% 15%, #DFF6EB 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, #D7F3E8 0%, transparent 40%),
+                var(--mint-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .nav-brand img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .nav-brand-name {
+            font-size: .95rem;
+            font-weight: 800;
+            color: var(--n900);
+            letter-spacing: -.022em;
+        }
+
+        .nav-brand-name b {
+            color: var(--g600);
+            font-weight: 800;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, var(--leaf-light), transparent 70%);
+            top: -120px;
+            left: -140px;
+            animation: float1 14s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 360px;
+            height: 360px;
+            background: radial-gradient(circle, var(--leaf), transparent 70%);
+            bottom: -140px;
+            right: -120px;
+            animation: float2 16s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(30px, 40px) scale(1.08);
+            }
+        }
+
+        @keyframes float2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(-25px, -30px) scale(1.1);
+            }
+        }
+
+        .topbar {
+            position: fixed;
+            top: 28px;
+            left: 40px;
+            z-index: 5;
+            opacity: 0;
+            animation: dropIn .7s .1s cubic-bezier(.2, .8, .2, 1) forwards;
+        }
+
+        .topbar img {
+            height: 34px;
+            display: block;
+        }
+
+        @keyframes dropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .shell {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 920px;
+            background: var(--card);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(22px) scale(.98);
+            animation: riseIn .75s .15s cubic-bezier(.2, .8, .2, 1) forwards;
+        }
+
+        @keyframes riseIn {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ---------- LEFT: flip card wrapping login / register ---------- */
+        .flip-outer {
+            perspective: 1800px;
+            position: relative;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            min-height: 620px;
+            transition: transform .85s cubic-bezier(.6, 0.05, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 56px 52px 44px;
+        }
+
+        .face-back {
+            transform: rotateY(180deg);
+        }
+
+        .flip-inner:not(.flipped) .face-back {
+            pointer-events: none;
+        }
+
+        .flip-inner.flipped .face-front {
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--leaf-deep);
+            margin-bottom: 14px;
+        }
+
+        .eyebrow .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--leaf);
+            animation: pulseDot 2.2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% {
+                box-shadow: 0 0 0 0 rgba(31, 190, 122, .5);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(31, 190, 122, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(31, 190, 122, 0);
+            }
+        }
+
+        h1.title {
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 34px;
+            letter-spacing: -0.01em;
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+
+        p.subtitle {
+            margin: 0 0 30px;
+            color: var(--ink-soft);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .field {
+            position: relative;
+        }
+
+        .field .icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 19px;
+            height: 19px;
+            color: #9BB0AC;
+            transition: color .25s ease;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .field input {
+            width: 100%;
+            height: 56px;
+            border: 1.5px solid #E4ECE8;
+            background: #FAFDFB;
+            border-radius: 14px;
+            padding: 20px 46px 0 46px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            outline: none;
+            transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+        }
+
+        .field input::placeholder {
+            color: transparent;
+        }
+
+        .field label {
+            position: absolute;
+            left: 46px;
+            top: 18px;
+            font-size: 15px;
+            color: #8A9C97;
+            transition: all .2s cubic-bezier(.3, .8, .3, 1);
+            pointer-events: none;
+            font-weight: 500;
+        }
+
+        .field input:focus {
+            border-color: var(--leaf);
+            background: #fff;
+            box-shadow: 0 0 0 4px var(--ring);
+        }
+
+        .field input:focus+label,
+        .field input:not(:placeholder-shown)+label {
+            top: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .02em;
+            color: var(--leaf-deep);
+        }
+
+        .field input:focus~.icon,
+        .field input:not(:placeholder-shown)~.icon {
+            color: var(--leaf);
+        }
+
+        .field.shake {
+            animation: shake .45s ease;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-7px);
+            }
+
+            40% {
+                transform: translateX(6px);
+            }
+
+            60% {
+                transform: translateX(-4px);
+            }
+
+            80% {
+                transform: translateX(3px);
+            }
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9BB0AC;
+            border-radius: 8px;
+            transition: color .2s ease, background .2s ease;
+            z-index: 3;
+        }
+
+        .toggle-pass:hover {
+            color: var(--leaf-deep);
+            background: #EFFBF5;
+        }
+
+        .toggle-pass svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .toggle-pass .eye-off {
+            display: none;
+        }
+
+        .toggle-pass.showing .eye {
+            display: none;
+        }
+
+        .toggle-pass.showing .eye-off {
+            display: block;
+        }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13.5px;
+            margin-top: -2px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink-soft);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--leaf);
+            cursor: pointer;
+        }
+
+        .forgot {
+            color: var(--leaf-deep);
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .forgot::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 0%;
+            height: 1.5px;
+            background: var(--leaf-deep);
+            transition: width .25s ease;
+        }
+
+        .forgot:hover::after {
+            width: 100%;
+        }
+
+        button.submit {
+            margin-top: 6px;
+            height: 56px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--leaf) 0%, var(--leaf-deep) 100%);
+            color: #fff;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: .01em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 14px 28px -10px rgba(14, 143, 94, 0.55);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        button.submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px -10px rgba(14, 143, 94, 0.65);
+        }
+
+        button.submit:active {
+            transform: translateY(0px) scale(.99);
+        }
+
+        button.submit .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+            transform: scale(0);
+            animation: rippleAnim .6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(255, 255, 255, .4);
+            border-top-color: #fff;
+            display: none;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        button.submit.loading .btn-text {
+            opacity: 0;
+        }
+
+        button.submit.loading .spinner {
+            display: block;
+            position: absolute;
+        }
+
+        .success-check {
+            display: none;
+            width: 20px;
+            height: 20px;
+        }
+
+        button.submit.success {
+            background: linear-gradient(135deg, #1FBE7A, #0E8F5E);
+        }
+
+        button.submit.success .btn-text,
+        button.submit.success .spinner {
+            display: none;
+        }
+
+        button.submit.success .success-check {
+            display: block;
+            animation: popIn .35s cubic-bezier(.3, 1.4, .5, 1);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .switch-hint {
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+            margin-top: 20px;
+        }
+
+        .switch-hint a {
+            color: var(--leaf-deep);
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .switch-hint a:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- RIGHT: image panel (stays put while form flips) ---------- */
+        .panel-media {
+            position: relative;
+            overflow: hidden;
+            min-height: 100%;
+        }
+
+        .panel-media img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.08);
+            animation: kenburns 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes kenburns {
+            from {
+                transform: scale(1.08) translate(0, 0);
+            }
+
+            to {
+                transform: scale(1.16) translate(-1.5%, -1.5%);
+            }
+        }
+
+        .media-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(14, 60, 42, 0.05) 0%, rgba(9, 38, 27, 0.62) 100%);
+        }
+
+        .pulse-wrap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 38px;
+            padding: 0 34px;
+            z-index: 3;
+        }
+
+        .pulse-card {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            padding: 18px 20px;
+            color: #fff;
+        }
+
+        .pulse-card .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .pulse-card .label-row span:first-child {
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            opacity: .85;
+            font-weight: 600;
+        }
+
+        .pulse-card .value {
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .pulse-card .value b {
+            font-size: 19px;
+        }
+
+        .ekg-svg {
+            width: 100%;
+            height: 44px;
+            display: block;
+        }
+
+        .ekg-line {
+            fill: none;
+            stroke: #6FE3A8;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            animation: draw 3.2s ease-in-out infinite;
+            filter: drop-shadow(0 0 6px rgba(111, 227, 168, 0.9));
+        }
+
+        @keyframes draw {
+            0% {
+                stroke-dashoffset: 400;
+            }
+
+            45% {
+                stroke-dashoffset: 0;
+            }
+
+            55% {
+                stroke-dashoffset: 0;
+            }
+
+            100% {
+                stroke-dashoffset: -400;
+            }
+        }
+
+        .media-quote {
+            position: absolute;
+            top: 40px;
+            left: 34px;
+            right: 34px;
+            z-index: 3;
+            color: #fff;
+        }
+
+        .media-quote h2 {
+            font-family: 'Sora', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.35;
+            margin: 0 0 8px;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+            transition: opacity .35s ease;
+        }
+
+        .media-quote p {
+            font-size: 14px;
+            opacity: .88;
+            margin: 0;
+            max-width: 320px;
+            line-height: 1.5;
+            transition: opacity .35s ease;
+        }
+
+        @media (max-width: 860px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .topbar {
+                left: 20px;
+                top: 18px;
+            }
+
+            .shell {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+            }
+
+            .panel-media {
+                display: none;
+            }
+
+            .face {
+                padding: 80px 30px 36px;
+            }
+
+            .flip-inner {
+                min-height: 660px;
+            }
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--leaf-deep);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flip-inner {
+                transition: none;
+            }
+
+            * {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="topbar">
+        <a href="/" class="nav-brand">
+            <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+            <span class="nav-brand-name">Dr<b>Predia</b></span>
+        </a>
+    </div>
+
+    <div class="shell">
+        <div class="flip-outer">
+            <div class="flip-inner" id="flipInner">
+
+                <!-- FRONT: LOGIN -->
+                <div class="face face-front">
+                    <div class="eyebrow"><span class="dot"></span> Selamat datang kembali</div>
+                    <h1 class="title">Masuk</h1>
+                    <p class="subtitle">Pantau gula darahmu tetap stabil. Masuk untuk melanjutkan catatan kesehatanmu.
+                    </p>
+
+                    <form id="loginForm" novalidate>
+                        <div class="field">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path
+                                    d="M3 6.5C3 5.67 3.67 5 4.5 5h15c.83 0 1.5.67 1.5 1.5v11c0 .83-.67 1.5-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M4 6.5 12 13l8-6.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <input type="email" id="loginEmail" name="email" placeholder=" " autocomplete="email"
+                                required>
+                            <label for="loginEmail">Email</label>
+                        </div>
+
+                        <div class="field">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <input type="password" id="loginPassword" name="password" placeholder=" "
+                                autocomplete="current-password" required>
+                            <label for="loginPassword">Password</label>
+                            <button type="button" class="toggle-pass" data-target="loginPassword"
+                                aria-label="Tampilkan password">
+                                <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path d="M3 3l18 18" stroke-linecap="round" />
+                                    <path
+                                        d="M10.6 5.2A11 11 0 0 1 12 5c7 0 10.5 7 10.5 7a13.8 13.8 0 0 1-3.1 3.9M6.6 6.6C3.8 8.4 1.5 12 1.5 12S5 19 12 19a10.6 10.6 0 0 0 5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="row-between">
+                            <label class="remember"><input type="checkbox"> Ingat saya</label>
+                            <a href="#" class="forgot">Lupa password?</a>
+                        </div>
+
+                        <button type="submit" class="submit" id="loginBtn">
+                            <span class="btn-text">Masuk</span>
+                            <span class="spinner"></span>
+                            <svg class="success-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6">
+                                <path d="M4 12.5 9.5 18 20 6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <p class="switch-hint">Belum punya akun? <a id="toRegister">Daftar di sini</a></p>
+                </div>
+
+                <!-- BACK: REGISTER -->
+                <div class="face face-back">
+                    <div class="eyebrow"><span class="dot"></span> Mulai perjalanan sehatmu</div>
+                    <h1 class="title">Registrasi</h1>
+                    <p class="subtitle">Buat akun baru dan mulai pantau kesehatan gula darahmu setiap hari.</p>
+
+                    <form id="registerForm" novalidate>
+                        <div class="field">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path
+                                    d="M3 6.5C3 5.67 3.67 5 4.5 5h15c.83 0 1.5.67 1.5 1.5v11c0 .83-.67 1.5-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M4 6.5 12 13l8-6.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <input type="email" id="regEmail" name="email" placeholder=" " autocomplete="email"
+                                required>
+                            <label for="regEmail">Email</label>
+                        </div>
+
+                        <div class="field">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="8.3" r="3.3" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M4.5 19.2c1-3.3 4.1-5 7.5-5s6.5 1.7 7.5 5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <input type="text" id="regUsername" name="username" placeholder=" " autocomplete="username"
+                                required>
+                            <label for="regUsername">Username</label>
+                        </div>
+
+                        <div class="field">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            <input type="password" id="regPassword" name="password" placeholder=" "
+                                autocomplete="new-password" required>
+                            <label for="regPassword">Password</label>
+                            <button type="button" class="toggle-pass" data-target="regPassword"
+                                aria-label="Tampilkan password">
+                                <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path d="M3 3l18 18" stroke-linecap="round" />
+                                    <path
+                                        d="M10.6 5.2A11 11 0 0 1 12 5c7 0 10.5 7 10.5 7a13.8 13.8 0 0 1-3.1 3.9M6.6 6.6C3.8 8.4 1.5 12 1.5 12S5 19 12 19a10.6 10.6 0 0 0 5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="submit" id="registerBtn" style="margin-top:2px;">
+                            <span class="btn-text">Registrasi</span>
+                            <span class="spinner"></span>
+                            <svg class="success-check" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6">
+                                <path d="M4 12.5 9.5 18 20 6" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <p class="switch-hint">Sudah punya akun? <a id="toLogin">Masuk di sini</a></p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="panel-media">
+            <img src="{{ url_for('static', filename='assets/image_login.jpg') }}"
+                alt="Makanan sehat">
+            <div class="media-overlay"></div>
+
+            <div class="media-quote" id="mediaQuote">
+                <h2>Setiap suapan,<br>terpantau baik.</h2>
+                <p>Catat pola makanmu dan lihat bagaimana gula darahmu merespons setiap hari.</p>
+            </div>
+
+            <div class="pulse-wrap">
+                <div class="pulse-card">
+                    <div class="label-row">
+                        <span>Gula darah hari ini</span>
+                        <span class="value"><b>96</b> mg/dL</span>
+                    </div>
+                    <svg class="ekg-svg" viewBox="0 0 320 44" preserveAspectRatio="none">
+                        <path class="ekg-line"
+                            d="M0 22 L40 22 L52 8 L64 36 L76 22 L110 22 L122 14 L134 30 L146 22 L180 22 L192 6 L204 38 L216 22 L250 22 L262 16 L274 28 L286 22 L320 22" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load SweetAlert2 Library -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // ==========================================
+            // 1. KONTROL INTERAKSI UI (FLIP & TOGGLE PASS)
+            // ==========================================
+            const flipInner = document.getElementById('flipInner');
+            const toRegister = document.getElementById('toRegister');
+            const toLogin = document.getElementById('toLogin');
+
+            if (toRegister && toLogin && flipInner) {
+                toRegister.addEventListener('click', () => flipInner.classList.add('flipped'));
+                toLogin.addEventListener('click', () => flipInner.classList.remove('flipped'));
+            }
+
+            // Toggle Password Visibility
+            document.querySelectorAll('.toggle-pass').forEach(button => {
+                button.addEventListener('click', function () {
+                    const targetId = this.getAttribute('data-target');
+                    const input = document.getElementById(targetId);
+
+                    if (input) {
+                        if (input.type === 'password') {
+                            input.type = 'text';
+                            this.classList.add('showing');
+                        } else {
+                            input.type = 'password';
+                            this.classList.remove('showing');
+                        }
+                    }
+                });
+            });
+
+            // ==========================================
+            // 2. FUNGSI LOGIK LOGIN (DISESUAIKAN DENGAN TEMPLATE)
+            // ==========================================
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    // Disesuaikan dengan ID pada HTML Template: 'loginEmail' dan 'loginPassword'
+                    const inputEmail = document.getElementById('loginEmail').value;
+                    const inputPass = document.getElementById('loginPassword').value;
+
+                    // --- KONFIGURASI PATH GAMBAR MASKOT ---
+                    const MASKOT_SUKSES_URL = "{{ url_for('static', filename='assets/senang.png') }}";
+                    const MASKOT_GAGAL_URL = "{{ url_for('static', filename='assets/khawatir.png') }}";
+                    const MASKOT_SIZE = 120; // Ukuran lebar/tinggi gambar (pixel)
+                    // --------------------------------------
+
+                    // Tampilkan indikator loading di tombol login
+                    if (loginBtn) loginBtn.classList.add('loading');
+
+                    // Menghubungkan ke API Login Flask
+                    fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: inputEmail,
+                            password: inputPass
+                        })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (loginBtn) loginBtn.classList.remove('loading');
+
+                            if (data.status === "sukses") {
+                                // Menyimpan email user ke localStorage
+                                localStorage.setItem("userId", inputEmail);
+
+                                // 🟢 SWEETALERT SUKSES DENGAN MASKOT SENANG
+                                Swal.fire({
+                                    title: 'Selamat Datang!',
+                                    text: 'Selamat datang kembali di sistem kami!',
+                                    imageUrl: MASKOT_SUKSES_URL,
+                                    imageWidth: MASKOT_SIZE,
+                                    imageHeight: MASKOT_SIZE,
+                                    imageAlt: 'Maskot Senang',
+                                    confirmButtonColor: '#1FBE7A'
+                                }).then(() => {
+                                    window.location.href = "/";
+                                });
+
+                            } else {
+                                // 🔴 SWEETALERT GAGAL DENGAN MASKOT KHAWATIR/SEDIH
+                                Swal.fire({
+                                    title: 'Login Gagal',
+                                    text: data.pesan || "Email atau Password salah!",
+                                    imageUrl: MASKOT_GAGAL_URL,
+                                    imageWidth: MASKOT_SIZE,
+                                    imageHeight: MASKOT_SIZE,
+                                    imageAlt: 'Maskot Khawatir',
+                                    confirmButtonColor: '#d33'
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            if (loginBtn) loginBtn.classList.remove('loading');
+                            console.error("Error:", error);
+
+                            // FALLBACK TIM TESTING: Menggunakan MASKOT_SUKSES_URL untuk simulasi offline
+                            localStorage.setItem("userId", inputEmail);
+                            Swal.fire({
+                                title: 'Mode Simulasi (Offline)',
+                                text: 'Koneksi ke server gagal, masuk menggunakan mode fallback.',
+                                imageUrl: MASKOT_SUKSES_URL,
+                                imageWidth: MASKOT_SIZE,
+                                imageHeight: MASKOT_SIZE,
+                                confirmButtonColor: '#1FBE7A'
+                            }).then(() => {
+                                window.location.href = "/";
+                            });
+                        });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

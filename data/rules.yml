@@ -1,0 +1,105 @@
+version: "3.1"
+
+rules:
+# =====================================================================
+# GERBANG UTAMA: LOGIKA SAPAAN AWAL (GREETING)
+# =====================================================================
+
+- rule: Menyapa pengguna BARU (Belum isi kuesioner)
+  condition:
+  - slot_was_set:
+    - status_risiko_user: null
+  steps:
+  - intent: sapaan
+  - action: utter_sapaan # Di sini Anda bisa menaruh kalimat ramah tamah / ajakan kuesioner
+  - action: utter_ajakan_kuesioner # Ajakan untuk mulai kuesioner
+
+- rule: Menyapa pengguna LAMA (Sudah ada data medis)
+  condition:
+  - slot_was_set:
+    - status_risiko_user: Risiko Tinggi Prediabetes # (Akan otomatis mencakup jika slot terisi)
+  steps:
+  - intent: sapaan
+  - action: action_cek_risiko_neo4j # Langsung panggil profil ringkasnya tanpa basa-basi!
+
+# =====================================================================
+# TOMBOL / INTENT MULAI KUESIONER
+# =====================================================================
+- rule: Aktivasi Form Kuesioner Prediabeat (Melalui Pengecekan Database)
+  steps:
+  - intent: mulai_kuesioner
+  - action: action_buka_fitur_kuesioner
+
+# =====================================================================
+# FORM MANAGEMENT (SUDAH BENAR)
+# =====================================================================
+- rule: Penanganan Interupsi saat Form Aktif (Mencegah Bot Macet)
+  condition:
+  - active_loop: kuesioner_prediabeat_form
+  steps:
+  - action: kuesioner_prediabeat_form
+  - active_loop: kuesioner_prediabeat_form
+
+- rule: Submit Form Kuesioner Prediabeat
+  condition:
+  - active_loop: kuesioner_prediabeat_form
+  steps:
+  - action: kuesioner_prediabeat_form
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: action_hitung_dan_simpan_kuesioner
+
+# =====================================================================
+# LOGIKA FITUR UTAMA & EDUKASI (SUDAH BENAR)
+# =====================================================================
+- rule: Cek Risiko Makanan Spesifik dari User
+  steps:
+  - intent: tanya_risiko_makanan
+  - action: action_rekomendasi_makanan_kustom
+
+- rule: Memberikan Rekomendasi Makanan Kustom Sesuai Kondisi User
+  steps:
+  - intent: minta_rekomendasi_makanan
+  - action: action_rekomendasi_makanan_kustom
+
+- rule: Memberikan Tips Prediabetes Umum
+  steps:
+  - intent: tanya_tips_prediabetes
+  - action: utter_tanya_tips_prediabetes
+
+- rule: Menolak Pertanyaan Penyakit Lain
+  steps:
+  - intent: tanya_penyakit_lain
+  - action: utter_tolak_penyakit_lain
+
+- rule: Mengucapkan Selamat Tinggal
+  steps:
+  - intent: selamat_tinggal
+  - action: utter_selamat_tinggal
+
+- rule: Menjawab Terima Kasih
+  steps:
+  - intent: terima_kasih
+  - action: utter_terima_kasih
+
+- rule: Tampilkan riwayat kesehatan user kapan saja diminta
+  steps:
+  - intent: tanya_histori
+  - action: action_tampilkan_semua_histori
+
+- rule: Menangani pertanyaan diet secara dinamis berdasarkan hasil medis
+  steps:
+  - intent: tanya_rekomendasi_diet
+    # Panggil custom action baru khusus penanganan diet
+  - action: action_rekomendasi_diet_kustom
+
+- rule: Evaluasi kecocokan diet spesifik yang di tanyakan user
+  steps:
+  - intent: tanya_boleh_diet
+  - action: action_evaluasi_boleh_diet
+
+- rule: Memberikan Rekomendasi Aktivitas atau Olahraga Kustom Sesuai Kondisi User
+  steps:
+  - intent: minta_rekomendasi_aktivitas
+  - action: action_rekomendasi_aktivitas

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Aktivitas &amp; Kalori</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/css/home.css') }}">
+    <style>
+        :root {
+            --bg: #FAFAF9;
+            --card: #FFFFFF;
+            --border: #E7E5E0;
+            --ink: #14161A;
+            --text: #4B5259;
+            --text-mute: #8B9198;
+
+            --green: #159647;
+            --green-dark: #0F7A3A;
+            --green-bg: #E3F7EA;
+            --green-text: #12793C;
+
+            /* intensity tiers, low -> high */
+            --t1-bg: #E3F0FB;
+            --t1-text: #1D6FB8;
+            --t2-bg: #E3F7EA;
+            --t2-text: #12793C;
+            --t3-bg: #FDF0D5;
+            --t3-text: #B4740E;
+            --t4-bg: #FCE7DA;
+            --t4-text: #C2510C;
+            --t5-bg: #FBE1E1;
+            --t5-text: #C21F1F;
+            --t6-bg: #F1E3FA;
+            --t6-text: #7A2AC2;
+
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        .app {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 70px;
+        }
+
+        /* ---------- hero ---------- */
+        .hero {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 {
+            font-weight: 800;
+            font-size: clamp(30px, 4.6vw, 42px);
+            line-height: 1.08;
+            letter-spacing: -0.7px;
+            margin: 0 0 12px;
+        }
+
+        .hero .lede {
+            margin: 0;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 620px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--green-bg);
+            color: var(--green-text);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 16px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .hero-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0 22px;
+        }
+
+        /* ---------- toolbar ---------- */
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-mute);
+            font-size: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px var(--green-bg);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            flex: 1 1 auto;
+            scrollbar-width: none;
+        }
+
+        .chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color .15s, color .15s, background .15s;
+        }
+
+        .chip:hover {
+            border-color: var(--ink);
+            color: var(--ink);
+        }
+
+        .chip.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        .chip.active.tier-1 {
+            background: var(--t1-text);
+            border-color: var(--t1-text);
+        }
+
+        .chip.active.tier-2 {
+            background: var(--t2-text);
+            border-color: var(--t2-text);
+        }
+
+        .chip.active.tier-3 {
+            background: var(--t3-text);
+            border-color: var(--t3-text);
+        }
+
+        .chip.active.tier-4 {
+            background: var(--t4-text);
+            border-color: var(--t4-text);
+        }
+
+        .chip.active.tier-5 {
+            background: var(--t5-text);
+            border-color: var(--t5-text);
+        }
+
+        .chip.active.tier-6 {
+            background: var(--t6-text);
+            border-color: var(--t6-text);
+        }
+
+        .side-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .field-pick {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--text-mute);
+        }
+
+        .field-pick select {
+            appearance: none;
+            border: none;
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            padding-right: 16px;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B5259' stroke-width='2.4'><path d='M6 9l6 6 6-6'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right center;
+            background-size: 13px;
+        }
+
+        /* ---------- list ---------- */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            display: flex;
+            gap: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            opacity: 0;
+            animation: rise .4s ease forwards;
+            transition: box-shadow .18s ease, border-color .18s ease;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            border-color: #D3D0C8;
+            box-shadow: 0 10px 26px -14px rgba(20, 22, 26, 0.18);
+        }
+
+        .card-media {
+            flex-shrink: 0;
+            width: 140px;
+            height: 112px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--border);
+        }
+
+        .card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-main {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .badge.neutral {
+            background: #F1F0EB;
+            color: var(--text);
+        }
+
+        .badge.tier-1 {
+            background: var(--t1-bg);
+            color: var(--t1-text);
+        }
+
+        .badge.tier-2 {
+            background: var(--t2-bg);
+            color: var(--t2-text);
+        }
+
+        .badge.tier-3 {
+            background: var(--t3-bg);
+            color: var(--t3-text);
+        }
+
+        .badge.tier-4 {
+            background: var(--t4-bg);
+            color: var(--t4-text);
+        }
+
+        .badge.tier-5 {
+            background: var(--t5-bg);
+            color: var(--t5-text);
+        }
+
+        .badge.tier-6 {
+            background: var(--t6-bg);
+            color: var(--t6-text);
+        }
+
+        .card-main .title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-main .subtitle {
+            font-size: 13px;
+            color: var(--text-mute);
+            margin: -4px 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .pill i {
+            font-size: 14px;
+        }
+
+        .pill.neutral-pill {
+            background: #F1F0EB;
+            color: var(--text);
+        }
+
+        .pill b {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .pill.tier-1 {
+            background: var(--t1-bg);
+            color: var(--t1-text);
+        }
+
+        .pill.tier-2 {
+            background: var(--t2-bg);
+            color: var(--t2-text);
+        }
+
+        .pill.tier-3 {
+            background: var(--t3-bg);
+            color: var(--t3-text);
+        }
+
+        .pill.tier-4 {
+            background: var(--t4-bg);
+            color: var(--t4-text);
+        }
+
+        .pill.tier-5 {
+            background: var(--t5-bg);
+            color: var(--t5-text);
+        }
+
+        .pill.tier-6 {
+            background: var(--t6-bg);
+            color: var(--t6-text);
+        }
+
+        .empty,
+        .loading,
+        .error {
+            text-align: center;
+            padding: 64px 16px;
+            color: var(--text-mute);
+            font-size: 14px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        .empty i,
+        .loading i,
+        .error i {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .error {
+            color: var(--t5-text);
+            border-color: var(--t5-bg);
+        }
+
+        .loading i {
+            animation: spin .9s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin-top: 26px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color .15s, background .15s, color .15s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: var(--green);
+            background: var(--green-bg);
+            color: var(--green-text);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            font-size: 12px;
+            color: var(--text-mute);
+        }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 640px) {
+            .card {
+                flex-direction: column;
+            }
+
+            .card-media {
+                width: 100%;
+                height: 160px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .side-controls {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="nav">
+        <div class="nav-wrap">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+                <span class="nav-brand-name">Dr<b>Predia</b></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/program-diet" class="nav-link">Program Diet</a>
+                <a href="/aktivitas" class="nav-link">Aktivitas</a>
+                <a href="/scan" class="nav-link">Scan Informasi Gizi</a>
+            </div>
+            <!-- <div class="nav-end" id="auth-buttons">
+                <a href="/login" class="btn-nav-in">Masuk</a>
+                <a href="/signup" class="btn-nav-up">Daftar →</a>
+            </div> -->
+        </div>
+    </nav>
+
+    <div class="app">
+        <div class="hero">
+            <div>
+                <h1>Bakar Kalori dengan<br />Aktivitas yang kami miliki</h1>
+                <p class="lede">Dari kardio hingga latihan kekuatan, temukan aktivitas yang tepat untuk mencapai target
+                    kalori harianmu. Lengkap dengan panduan METs dan estimasi berdasarkan berat badanmu.</p>
+            </div>
+            <span class="hero-badge"><i class="ti ti-flame"></i><span id="statTotal">&mdash;</span> aktivitas
+                terdokumentasi</span>
+        </div>
+
+        <hr class="hero-divider" />
+
+        <div class="search-box">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input id="search" type="text" placeholder="Cari aktivitas, misal lari, yoga, bersepeda" />
+        </div>
+
+        <div class="toolbar">
+            <div class="chips" id="chips"></div>
+            <div class="side-controls">
+                <label class="field-pick">BERAT:
+                    <select id="berat">
+                        <option value="50">50 kg</option>
+                        <option value="60">60 kg</option>
+                        <option value="70" selected>70 kg</option>
+                        <option value="80">80 kg</option>
+                        <option value="90">90 kg</option>
+                        <option value="100">100 kg</option>
+                        <option value="110">110 kg</option>
+                        <option value="120">120 kg</option>
+                    </select>
+                </label>
+                <label class="field-pick">URUTKAN:
+                    <select id="sortSel">
+                        <option value="default">Bawaan</option>
+                        <option value="nama-asc">Nama A&ndash;Z</option>
+                        <option value="kalori-desc">Kalori tertinggi</option>
+                        <option value="kalori-asc">Kalori terendah</option>
+                        <option value="intensitas-desc">Intensitas tertinggi</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div class="list" id="grid">
+            <div class="loading"><i class="ti ti-loader-2"></i>Memuat data aktivitas&hellip;</div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script>
+        /*
+          CATATAN INTEGRASI:
+          - Halaman ini fetch data dari endpoint Flask: /api/get_aktivitas
+          - Supaya pemilihan berat badan bisa hitung kalori di sisi client tanpa
+            perlu request ulang ke server tiap kali diganti, endpoint tsb
+            perlu mengembalikan SEMUA kolom berat (kalori_50kg s/d kalori_120kg),
+            bukan cuma kalori_70kg + kalori_personal.
+            Tinggal tambahkan field ini di route get_aktivitas():
+              "kalori_50kg": a.get("kalori_50kg"),
+              "kalori_60kg": a.get("kalori_60kg"),
+              "kalori_70kg": a.get("kalori_70kg"),
+              "kalori_80kg": a.get("kalori_80kg"),
+              "kalori_90kg": a.get("kalori_90kg"),
+              "kalori_100kg": a.get("kalori_100kg"),
+              "kalori_110kg": a.get("kalori_110kg"),
+              "kalori_120kg": a.get("kalori_120kg"),
+          - gambar_url saat ini berisi link PENCARIAN gambar (Google Images),
+            bukan URL gambar langsung, jadi tidak dipakai sebagai <img src>.
+            Dipakai sebagai link "Lihat gambar" yang buka tab baru.
+        */
+
+        const API_URL = "/api/aktivitas/daftar";
+
+        // Ikon per aktivitas (fallback: ti-activity kalau nama tidak ada di daftar)
+        const ICON_MAP = {
+            "lari": "ti-run", "jogging": "ti-run", "bersepeda": "ti-bike", "yoga": "ti-yoga",
+            "jalan kaki": "ti-walk", "berenang": "ti-swimming", "angkat beban": "ti-barbell",
+            "bulu tangkis": "ti-ball-badminton", "menari": "ti-music", "panjat tebing": "ti-mountain",
+            "tidur": "ti-bed", "crossfit": "ti-flame", "golf": "ti-golf", "tenis": "ti-ball-tennis",
+            "basket": "ti-basketball", "sepak bola": "ti-ball-football", "dayung": "ti-anchor",
+            "mendaki": "ti-mountain", "duduk": "ti-armchair", "mengemudi": "ti-car", "tinju": "ti-boxing-glove"
+        };
+
+        let ALL = [];
+        let activeLevel = null;
+        let beratNow = 70;
+        let currentPage = 1;
+        let sortMode = "default";
+        const PER_PAGE = 5;
+
+        const LEVEL_MAP = {
+            "sangat rendah": 1, "rendah": 2, "sedang": 3, "tinggi": 4,
+            "sangat tinggi": 5, "intens": 6, "berat": 5, "sangat berat": 6
+        };
+        const LEVEL_LABEL = ["", "Sangat rendah", "Rendah", "Sedang", "Tinggi", "Sangat tinggi", "Intens"];
+
+        function levelOf(intensitas) {
+            if (!intensitas) return 3;
+            return LEVEL_MAP[intensitas.toLowerCase().trim()] || 3;
+        }
+        function tierClass(lv) {
+            return "tier-" + lv;
+        }
+        function iconOf(nama) {
+            if (!nama) return "ti-activity";
+            const key = nama.toLowerCase().trim();
+            return ICON_MAP[key] || "ti-activity";
+        }
+        function kaloriUntukBerat(item, berat) {
+            const key = "kalori_" + berat + "kg";
+            if (item[key] != null) return item[key];
+            return item.kalori_personal || item.kalori_70kg || "-";
+        }
+
+        function renderChips() {
+            const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+            ALL.forEach(a => { counts[levelOf(a.intensitas)]++; });
+
+            const chips = document.getElementById("chips");
+            let html = `<button class="chip active" data-lv="">Semua</button>`;
+            [1, 2, 3, 4, 5, 6].forEach(lv => {
+                html += `<button class="chip ${tierClass(lv)}" data-lv="${lv}">${LEVEL_LABEL[lv]}</button>`;
+            });
+            chips.innerHTML = html;
+            chips.querySelectorAll(".chip").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    chips.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    activeLevel = btn.dataset.lv ? parseInt(btn.dataset.lv) : null;
+                    currentPage = 1;
+                    render();
+                });
+            });
+        }
+
+        function applySort(items) {
+            const arr = items.slice();
+            if (sortMode === "nama-asc") {
+                arr.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+            } else if (sortMode === "kalori-desc" || sortMode === "kalori-asc") {
+                arr.sort((a, b) => {
+                    const ka = parseFloat(kaloriUntukBerat(a, beratNow)) || 0;
+                    const kb = parseFloat(kaloriUntukBerat(b, beratNow)) || 0;
+                    return sortMode === "kalori-desc" ? kb - ka : ka - kb;
+                });
+            } else if (sortMode === "intensitas-desc") {
+                arr.sort((a, b) => levelOf(b.intensitas) - levelOf(a.intensitas));
+            }
+            return arr;
+        }
+
+        function render() {
+            const grid = document.getElementById("grid");
+            const q = document.getElementById("search").value.toLowerCase().trim();
+
+            let filtered = ALL.filter(a => {
+                const nama = (a.nama || "").toLowerCase();
+                const subtipe = (a.subtipe || "").toLowerCase();
+                const matchQ = !q || nama.includes(q) || subtipe.includes(q);
+                const lv = levelOf(a.intensitas);
+                const matchLv = activeLevel === null || lv === activeLevel;
+                return matchQ && matchLv;
+            });
+            filtered = applySort(filtered);
+
+            document.getElementById("statTotal").textContent = ALL.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty"><i class="ti ti-mood-empty"></i>Tidak ada aktivitas yang cocok. Coba kata kunci lain atau pilih "Semua".</div>`;
+                document.getElementById("pagination").innerHTML = "";
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+            const start = (currentPage - 1) * PER_PAGE;
+            const pageItems = filtered.slice(start, start + PER_PAGE);
+
+            grid.innerHTML = pageItems.map((a, idx) => {
+                const lv = levelOf(a.intensitas);
+                const cls = tierClass(lv);
+                const kalori = kaloriUntukBerat(a, beratNow);
+                const gambarSrc = a.gambar_url || "https://placehold.co/400x300?text=No+Image";
+
+                return `
+    <article class="card" style="animation-delay:${Math.min(idx * 0.03, 0.3)}s">
+      <div class="card-media">
+        <img src="${gambarSrc}" alt="${a.nama || 'Aktivitas'}" loading="lazy"
+             onerror="this.onerror=null; this.src='https://placehold.co/400x300?text=No+Image';" />
+      </div>
+      <div class="card-main">
+        <div class="badges">
+          <span class="badge ${cls}">${LEVEL_LABEL[lv]}</span>
+          <span class="badge neutral">${a.mets || "-"} METs</span>
+        </div>
+        <h3 class="title">${a.nama || "-"}</h3>
+        <p class="subtitle">${a.subtipe || "&nbsp;"}</p>
+        <div class="stat-pills">
+          <span class="pill ${cls}"><i class="ti ti-flame"></i>${beratNow} kg: <b>${kalori}</b> kkal</span>
+          <span class="pill neutral-pill"><i class="ti ti-clock"></i>${a.durasi_menit || 60} menit</span>
+        </div>
+      </div>
+    </article>`;
+            }).join("");
+
+            renderPagination(filtered.length, totalPages);
+        }
+
+        function renderPagination(totalItems, totalPages) {
+            const el = document.getElementById("pagination");
+            if (totalPages <= 1) { el.innerHTML = ""; return; }
+
+            const start = (currentPage - 1) * PER_PAGE + 1;
+            const end = Math.min(currentPage * PER_PAGE, totalItems);
+
+            el.innerHTML = `
+    <button id="prevPage" ${currentPage === 1 ? "disabled" : ""}>
+      <i class="ti ti-chevron-left" aria-hidden="true"></i> Sebelumnya
+    </button>
+    <span class="page-info">${start}&ndash;${end} dari ${totalItems} &middot; hal. ${currentPage}/${totalPages}</span>
+    <button id="nextPage" ${currentPage === totalPages ? "disabled" : ""}>
+      Berikutnya <i class="ti ti-chevron-right" aria-hidden="true"></i>
+    </button>
+  `;
+
+            document.getElementById("prevPage").addEventListener("click", () => {
+                if (currentPage > 1) { currentPage--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+            });
+            document.getElementById("nextPage").addEventListener("click", () => {
+                if (currentPage < totalPages) { currentPage++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+            });
+        }
+
+        async function init() {
+            const grid = document.getElementById("grid");
+            try {
+                const res = await fetch(API_URL);
+                const json = await res.json();
+                if (json.status !== "sukses") {
+                    grid.innerHTML = `<div class="error"><i class="ti ti-alert-triangle"></i>Gagal memuat data: ${json.pesan || "unknown error"}</div>`;
+                    return;
+                }
+                ALL = json.data || [];
+                renderChips();
+                render();
+            } catch (err) {
+                grid.innerHTML = `<div class="error"><i class="ti ti-alert-triangle"></i>Tidak bisa terhubung ke server. Cek koneksi atau endpoint API.</div>`;
+                console.error("Gagal fetch aktivitas:", err);
+            }
+        }
+
+        document.getElementById("search").addEventListener("input", () => { currentPage = 1; render(); });
+        document.getElementById("berat").addEventListener("change", (e) => {
+            beratNow = parseInt(e.target.value);
+            currentPage = 1;
+            render();
+        });
+        document.getElementById("sortSel").addEventListener("change", (e) => {
+            sortMode = e.target.value;
+            currentPage = 1;
+            render();
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

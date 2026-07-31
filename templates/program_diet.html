@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program Diet — PrediaBeat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --g50: #ECFDF5;
+            --g100: #D1FAE5;
+            --g200: #A7F3D0;
+            --g500: #10B981;
+            --g600: #059669;
+            --g700: #047857;
+            --a50: #FFFBEB;
+            --a200: #FDE68A;
+            --a600: #D97706;
+            --r50: #FEF2F2;
+            --r200: #FECACA;
+            --r600: #DC2626;
+            --b50: #EFF6FF;
+            --b200: #BFDBFE;
+            --b600: #2563EB;
+            --n0: #FFFFFF;
+            --n50: #F9FAFB;
+            --n100: #F3F4F6;
+            --n200: #E5E7EB;
+            --n300: #D1D5DB;
+            --n400: #9CA3AF;
+            --n600: #4B5563;
+            --n700: #374151;
+            --n800: #1F2937;
+            --n900: #111827;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .04);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, .10), 0 4px 12px rgba(0, 0, 0, .05);
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 20px;
+            --r-xl: 28px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--n50);
+            color: var(--n900);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ── AMBIENT ── */
+        .ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient span {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .45;
+            animation: amb 20s ease-in-out infinite alternate;
+        }
+
+        .ambient span:nth-child(1) {
+            width: 500px;
+            height: 500px;
+            top: -150px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(16, 185, 129, .12), transparent 70%);
+            animation-duration: 18s;
+        }
+
+        .ambient span:nth-child(2) {
+            width: 380px;
+            height: 380px;
+            bottom: -100px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(251, 191, 36, .09), transparent 70%);
+            animation-duration: 24s;
+            animation-direction: alternate-reverse;
+        }
+
+        .ambient span:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 40%;
+            background: radial-gradient(circle, rgba(37, 99, 235, .06), transparent 70%);
+            animation-duration: 20s;
+            animation-delay: -8s;
+        }
+
+        @keyframes amb {
+            from {
+                transform: translate(0, 0) scale(1)
+            }
+
+            to {
+                transform: translate(30px, 20px) scale(1.1)
+            }
+        }
+
+        /* ── NAV ── */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(249, 250, 251, .92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--n200);
+        }
+
+        .nav-wrap {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 clamp(1rem, 4vw, 2.5rem);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .nav-brand img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .nav-brand-name {
+            font-size: .95rem;
+            font-weight: 800;
+            color: var(--n900);
+            letter-spacing: -.022em;
+        }
+
+        .nav-brand-name b {
+            color: var(--g600);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+        }
+
+        @media(max-width:720px) {
+            .nav-links {
+                display: none;
+            }
+        }
+
+        .nav-link {
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--n600);
+            text-decoration: none;
+            position: relative;
+            transition: color .18s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--g500);
+            border-radius: 2px;
+            transition: width .2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--g600);
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-end {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-nav-in {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--g700);
+            text-decoration: none;
+            padding: 6px 13px;
+            border-radius: var(--r-sm);
+            transition: background .15s;
+        }
+
+        .btn-nav-in:hover {
+            background: var(--g50);
+        }
+
+        .btn-nav-up {
+            font-size: .82rem;
+            font-weight: 700;
+            color: #fff;
+            background: var(--g500);
+            text-decoration: none;
+            padding: 6px 16px;
+            border-radius: var(--r-sm);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, .3);
+            transition: background .15s, transform .15s;
+        }
+
+        .btn-nav-up:hover {
+            background: var(--g600);
+            transform: translateY(-1px);
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 0;
+        }
+
+        .bot-banner {
+            background: linear-gradient(135deg, var(--g50), #f0fdf4);
+            border: 1px solid var(--g100);
+            border-radius: var(--r-xl);
+            padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 2rem);
+            display: flex;
+            align-items: center;
+            gap: clamp(12px, 3vw, 24px);
+            margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+            animation: slideDown .5s ease both;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .bot-avatar {
+            width: clamp(56px, 10vw, 72px);
+            height: clamp(56px, 10vw, 72px);
+            flex-shrink: 0;
+            object-fit: contain;
+            animation: bobFloat 5s ease-in-out infinite;
+            filter: drop-shadow(0 6px 14px rgba(16, 185, 129, .18));
+        }
+
+        @keyframes bobFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        .bot-text p {
+            font-size: clamp(.82rem, 2vw, .95rem);
+            color: var(--g700);
+            line-height: 1.65;
+            font-weight: 500;
+        }
+
+        .bot-text p strong {
+            font-weight: 800;
+            color: var(--g600);
+        }
+
+        .page-title-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            animation: fadeUp .5s .1s ease both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .page-title {
+            font-size: clamp(1.4rem, 3.5vw, 2rem);
+            font-weight: 800;
+            color: var(--n900);
+            letter-spacing: -.025em;
+            line-height: 1.2;
+        }
+
+        .page-title span {
+            color: var(--g600);
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        .page-sub {
+            font-size: .83rem;
+            color: var(--n400);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* ── DIET GRID ── */
+        .diet-section {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+        }
+
+        .diet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        @media(max-width:480px) {
+            .diet-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── DIET CARD ── */
+        .diet-card {
+            background: var(--n0);
+            border: 1px solid var(--n200);
+            border-radius: var(--r-xl);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, border-color .25s ease;
+            animation: fadeUp .5s ease both;
+        }
+
+        .diet-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--g200);
+        }
+
+        .diet-card.active-card {
+            border: 2px solid var(--g500);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, .1), var(--shadow-lg);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 48%;
+            background: var(--n100);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s ease;
+        }
+
+        .diet-card:hover .card-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        .card-img-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background: var(--g50);
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: .65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            padding: 3px 9px;
+            border-radius: 6px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .tag-rendah-lemak {
+            background: rgba(16, 185, 129, .15);
+            color: #065f46;
+            border: 1px solid rgba(16, 185, 129, .3);
+        }
+
+        .tag-mediterranean {
+            background: rgba(37, 99, 235, .12);
+            color: #1e40af;
+            border: 1px solid rgba(37, 99, 235, .25);
+        }
+
+        .tag-dash {
+            background: rgba(217, 119, 6, .12);
+            color: #92400e;
+            border: 1px solid rgba(217, 119, 6, .25);
+        }
+
+        .tag-plant-based {
+            background: rgba(16, 185, 129, .12);
+            color: #065f46;
+            border: 1px solid rgba(16, 185, 129, .25);
+        }
+
+        .tag-low-gi {
+            background: rgba(139, 92, 246, .12);
+            color: #4c1d95;
+            border: 1px solid rgba(139, 92, 246, .25);
+        }
+
+        .tag-nordic {
+            background: rgba(15, 118, 110, .12);
+            color: #134e4a;
+            border: 1px solid rgba(15, 118, 110, .25);
+        }
+
+        .recommended-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--g500);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        .card-body {
+            padding: 16px 18px 18px;
+        }
+
+        .card-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--n900);
+            margin-bottom: 5px;
+            letter-spacing: -.02em;
+        }
+
+        .card-tagline {
+            font-size: .8rem;
+            color: var(--n600);
+            line-height: 1.55;
+            margin-bottom: 12px;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .meta-pill {
+            font-size: .7rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .meta-green {
+            background: var(--g50);
+            color: var(--g700);
+            border: 1px solid var(--g100);
+        }
+
+        .meta-amber {
+            background: var(--a50);
+            color: #92400e;
+            border: 1px solid var(--a200);
+        }
+
+        .meta-blue {
+            background: var(--b50);
+            color: #1e40af;
+            border: 1px solid var(--b200);
+        }
+
+        .meta-red {
+            background: var(--r50);
+            color: #991b1b;
+            border: 1px solid var(--r200);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid var(--n100);
+            padding-top: 14px;
+        }
+
+        .btn-detail {
+            flex: 1;
+            font-size: .8rem;
+            font-weight: 700;
+            background: var(--n0);
+            border: 1.5px solid var(--n200);
+            color: var(--n800);
+            padding: 9px 14px;
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            transition: border-color .18s, background .18s, transform .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-detail:hover {
+            border-color: var(--g500);
+            background: var(--g50);
+            transform: translateY(-1px);
+        }
+
+        .btn-ambil {
+            flex: 1.4;
+            font-size: .82rem;
+            font-weight: 800;
+            background: var(--g500);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            transition: background .18s, transform .2s, box-shadow .18s;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-ambil:hover {
+            background: var(--g600);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, .35);
+        }
+
+        .btn-ambil:active {
+            transform: scale(.97);
+        }
+
+        /* ── MODAL OVERLAY ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: rgba(17, 24, 39, .55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        /* ── DETAIL MODAL ── */
+        .modal-detail {
+            background: var(--n0);
+            border-radius: var(--r-xl);
+            max-width: 560px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: modalPop .3s cubic-bezier(.34, 1.56, .64, 1) both;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(.9) translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .modal-detail::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .modal-detail::-webkit-scrollbar-thumb {
+            background: var(--n300);
+            border-radius: 4px;
+        }
+
+        .md-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: var(--n100);
+            flex-shrink: 0;
+        }
+
+        .md-img-fallback {
+            width: 100%;
+            height: 200px;
+            background: var(--g50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            flex-shrink: 0;
+        }
+
+        .md-body {
+            padding: 20px 22px 0;
+        }
+
+        .md-tag {
+            font-size: .65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: 3px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .md-name {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--n900);
+            letter-spacing: -.025em;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+
+        .md-tagline {
+            font-size: .88rem;
+            color: var(--n600);
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+
+        .md-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .md-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .md-section {
+            border-radius: var(--r-md);
+            padding: 14px 16px;
+        }
+
+        .md-section-title {
+            font-size: .72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .md-section.pros {
+            background: var(--g50);
+            border: 1px solid var(--g100);
+        }
+
+        .md-section.pros .md-section-title {
+            color: var(--g700);
+        }
+
+        .md-section.cons {
+            background: var(--r50);
+            border: 1px solid var(--r200);
+        }
+
+        .md-section.cons .md-section-title {
+            color: #991b1b;
+        }
+
+        .md-section.info {
+            background: var(--b50);
+            border: 1px solid var(--b200);
+        }
+
+        .md-section.info .md-section-title {
+            color: #1e40af;
+        }
+
+        .md-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .md-list-item {
+            font-size: .82rem;
+            line-height: 1.55;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .md-list-item .icon {
+            flex-shrink: 0;
+            margin-top: 1px;
+            font-size: .85rem;
+        }
+
+        .md-section.pros .md-list-item {
+            color: var(--g700);
+        }
+
+        .md-section.cons .md-list-item {
+            color: #991b1b;
+        }
+
+        .md-section.info .md-list-item {
+            color: #1e40af;
+        }
+
+        .md-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--n100);
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-md-close {
+            flex: 1;
+            padding: 10px;
+            background: var(--n100);
+            color: var(--n700);
+            border: none;
+            border-radius: var(--r-sm);
+            font-size: .85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .btn-md-close:hover {
+            background: var(--n200);
+        }
+
+        .btn-md-ambil {
+            flex: 1.5;
+            padding: 10px;
+            background: var(--g500);
+            color: #fff;
+            border: none;
+            border-radius: var(--r-sm);
+            font-size: .85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .18s, transform .15s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, .3);
+        }
+
+        .btn-md-ambil:hover {
+            background: var(--g600);
+            transform: translateY(-1px);
+        }
+
+        /* ── DURASI MODAL ── */
+        .modal-durasi {
+            background: var(--n0);
+            border-radius: var(--r-xl);
+            max-width: 480px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: modalPop .3s cubic-bezier(.34, 1.56, .64, 1) both;
+            padding: 28px 26px;
+        }
+
+        .dur-header {
+            margin-bottom: 20px;
+        }
+
+        .dur-diet-name {
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--g600);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 4px;
+        }
+
+        .dur-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--n900);
+            margin-bottom: 4px;
+        }
+
+        .dur-sub {
+            font-size: .82rem;
+            color: var(--n400);
+        }
+
+        .dur-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width:380px) {
+            .dur-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dur-option {
+            border: 1.5px solid var(--n200);
+            border-radius: var(--r-md);
+            padding: 14px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color .2s, background .2s, transform .2s;
+            position: relative;
+        }
+
+        .dur-option:hover {
+            border-color: var(--g500);
+            background: var(--g50);
+            transform: translateY(-2px);
+        }
+
+        .dur-option.selected {
+            border: 2px solid var(--g500);
+            background: var(--g50);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, .1);
+        }
+
+        .dur-option .dur-weeks {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--n900);
+            margin-bottom: 2px;
+        }
+
+        .dur-option .dur-label {
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--n400);
+        }
+
+        .dur-option .dur-badge {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: .6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: var(--g500);
+            color: #fff;
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .dur-option .dur-note {
+            font-size: .68rem;
+            color: var(--g600);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .dur-option.selected .dur-weeks,
+        .dur-option.selected .dur-label {
+            color: var(--g700);
+        }
+
+        .dur-warning {
+            background: var(--a50);
+            border: 1px solid var(--a200);
+            border-radius: var(--r-sm);
+            padding: 10px 13px;
+            font-size: .78rem;
+            color: #92400e;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .dur-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-dur-back {
+            flex: 1;
+            padding: 11px;
+            background: var(--n0);
+            color: var(--n700);
+            border: 1.5px solid var(--n200);
+            border-radius: var(--r-sm);
+            font-size: .85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .btn-dur-back:hover {
+            border-color: var(--n400);
+            background: var(--n50);
+        }
+
+        .btn-dur-confirm {
+            flex: 2;
+            padding: 11px;
+            background: var(--g500);
+            color: #fff;
+            border: none;
+            border-radius: var(--r-sm);
+            font-size: .88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .18s, transform .15s, box-shadow .18s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, .3);
+        }
+
+        .btn-dur-confirm:hover {
+            background: var(--g600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, .35);
+        }
+
+        .btn-dur-confirm:disabled {
+            background: var(--n300);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ── SUCCESS TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: var(--n800);
+            color: #fff;
+            font-size: .82rem;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 10px 22px;
+            border-radius: 999px;
+            z-index: 600;
+            opacity: 0;
+            transition: opacity .22s, transform .22s;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-icon {
+            font-size: 1rem;
+        }
+
+        /* ── SCROLL REVEAL ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .55s ease, transform .55s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ── MOBILE ── */
+        @media(max-width:600px) {
+            .card-body {
+                padding: 13px 14px 15px;
+            }
+
+            .md-body {
+                padding: 16px 16px 0;
+            }
+
+            .modal-durasi {
+                padding: 22px 18px;
+            }
+
+            .dur-options {
+                gap: 8px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ambient"><span></span><span></span><span></span></div>
+
+    <!-- ══ NAV ══ -->
+    <nav class="nav">
+        <div class="nav-wrap">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='assets/logo1.png') }}" alt="Logo">
+                <span class="nav-brand-name">Dr<b>Predia</b></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/program-diet" class="nav-link">Program Diet</a>
+                <a href="/aktivitas" class="nav-link">Aktivitas</a>
+                <a href="/scan" class="nav-link">Scan Informasi Gizi</a>
+            </div>
+            <div class="nav-end" id="auth-buttons">
+                <a href="/login" class="btn-nav-in">Masuk</a>
+                <a href="/signup" class="btn-nav-up">Daftar →</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══ PAGE HEADER ══ -->
+    <div class="page-header">
+        <div class="bot-banner">
+            <img src="{{ url_for('static', filename='assets/maskot1.png') }}" alt="Bot" class="bot-avatar">
+            <div class="bot-text">
+                <p id="teks-rekomendasi-dinamis">Halo! Berdasarkan data kesehatanmu, saya merekomendasikan program diet yang <strong>rendah indeks
+                        glikemik</strong> dan <strong>kaya serat</strong>. Program-program di bawah telah terbukti
+                    efektif menurunkan risiko prediabetes. Klik kartu untuk membaca detail kelebihan &amp; risikonya
+                    sebelum memilih ya!</p>
+            </div>
+        </div>
+
+        <div class="page-title-row">
+            <div>
+                <h1 class="page-title">Program Diet <span>Pilihan Kami</span></h1>
+                <p class="page-sub">6 program berbasis riset klinis untuk pengelolaan prediabetes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ DIET CARDS ══ -->
+    <div class="diet-section">
+        <div class="diet-grid" id="diet-grid"></div>
+    </div>
+
+    <!-- ══ DETAIL MODAL ══ -->
+    <div class="modal-overlay" id="modal-detail">
+        <div class="modal-detail" id="md-box">
+            <div id="md-img-area"></div>
+            <div class="md-body">
+                <span class="md-tag" id="md-tag"></span>
+                <h2 class="md-name" id="md-name"></h2>
+                <p class="md-tagline" id="md-tagline"></p>
+                <div class="md-pills" id="md-pills"></div>
+                <div class="md-sections" id="md-sections"></div>
+            </div>
+            <div class="md-footer">
+                <button class="btn-md-close" onclick="closeDetail()">Tutup</button>
+                <button class="btn-md-ambil" id="btn-md-ambil">Ambil Program Ini →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ DURASI MODAL ══ -->
+    <div class="modal-overlay" id="modal-durasi">
+        <div class="modal-durasi">
+            <div class="dur-header">
+                <div class="dur-diet-name" id="dur-diet-name"></div>
+                <div class="dur-title">Berapa lama ingin menjalani?</div>
+                <div class="dur-sub">Pilih durasi yang sesuai dengan kondisi dan tujuanmu</div>
+            </div>
+            <div class="dur-options" id="dur-options"></div>
+            <div class="dur-warning">
+                <span>⚠️</span>
+                <span>Selalu konsultasikan program diet dengan dokter atau ahli gizi sebelum memulai, terutama jika kamu
+                    memiliki kondisi kesehatan tertentu.</span>
+            </div>
+            <div class="dur-actions">
+                <button class="btn-dur-back" onclick="closeDurasi()">← Kembali</button>
+                <button class="btn-dur-confirm" id="btn-confirm" disabled onclick="confirmProgram()">Mulai Program
+                    →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- toast -->
+    <div class="toast" id="toast"><span class="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+    <script>
+        // Template data lokal statis untuk melengkapi visual UI yang tidak ada di database Neo4j
+        const DIET_TEMPLATES = {
+            "low-gi": {
+                tag: "⭐ Terbaik untuk Prediabetes",
+                tagClass: "tag-low-gi",
+                recommended: true,
+                emoji: "🌾",
+                img: "https://images.unsplash.com/photo-1574316071802-0d684efa7bf5?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Indeks GI rendah", cls: "meta-green" },
+                    { label: "Ramah pankreas", cls: "meta-green" },
+                    { label: "Mudah dilakukan", cls: "meta-blue" },
+                ],
+                pros: [
+                    "Menurunkan HbA1c secara signifikan dalam 8–12 minggu",
+                    "Mengurangi lonjakan gula darah pasca-makan hingga 40%",
+                    "Mendukung penurunan berat badan perlahan namun konsisten",
+                    "Tidak menghapus kelompok makanan — lebih mudah dipertahankan",
+                    "Terbukti secara klinis dalam studi besar (Diabetes Prevention Program)",
+                ],
+                cons: [
+                    "Butuh pemahaman tentang nilai GI setiap makanan",
+                    "Tidak semua makanan ber-GI rendah cocok untuk semua orang",
+                    "Hasil bervariasi tergantung kondisi metabolik individu",
+                ],
+                info: [
+                    "Makanan utama: oats, beras merah, kacang-kacangan, sayuran non-pati",
+                    "Hindari: nasi putih, roti tawar, minuman manis, kentang goreng",
+                    "Target kalori: 1.500–1.800 kkal/hari",
+                ],
+                durations: [
+                    { weeks: 4, label: "4 Minggu", badge: "", note: "Tahap adaptasi" },
+                    { weeks: 8, label: "8 Minggu", badge: "Paling umum", note: "Hasil mulai terlihat" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Perubahan bermakna" },
+                    { weeks: 24, label: "6 Bulan", badge: "", note: "Transformasi penuh" },
+                ]
+            },
+            "mediterranean": {
+                tag: "🌿 Diet Mediterania",
+                tagClass: "tag-mediterranean",
+                recommended: false,
+                emoji: "🫒",
+                img: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Lemak sehat tinggi", cls: "meta-blue" },
+                    { label: "Anti-inflamasi", cls: "meta-green" },
+                    { label: "Bukti ilmiah kuat", cls: "meta-green" },
+                ],
+                pros: [
+                    "Menurunkan risiko diabetes tipe 2 hingga 30% (studi PREDIMED)",
+                    "Meningkatkan sensitivitas insulin secara nyata",
+                    "Mengurangi peradangan sistemik dalam tubuh",
+                    "Baik untuk kesehatan jantung secara bersamaan",
+                    "Menu yang lezat dan bervariasi — mudah dinikmati",
+                ],
+                cons: [
+                    "Minyak zaitun extra-virgin dan ikan segar bisa lebih mahal",
+                    "Porsi karbohidrat tetap perlu dikontrol",
+                    "Butuh penyesuaian dengan selera makan lokal Indonesia",
+                ],
+                info: [
+                    "Makanan utama: ikan, kacang-kacangan, minyak zaitun, sayuran, buah",
+                    "Konsumsi daging merah maksimal 1–2x/minggu",
+                    "Target kalori: 1.600–2.000 kkal/hari",
+                ],
+                durations: [
+                    { weeks: 6, label: "6 Minggu", badge: "", note: "Pengenalan pola" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Adaptasi penuh" },
+                    { weeks: 24, label: "6 Bulan", badge: "", note: "Manfaat optimal" },
+                    { weeks: 52, label: "1 Tahun", badge: "Gaya hidup", note: "Jangka panjang" },
+                ]
+            },
+            "dash": {
+                tag: "🫀 Diet DASH",
+                tagClass: "tag-dash",
+                recommended: false,
+                emoji: "🥗",
+                img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Kontrol tekanan darah", cls: "meta-blue" },
+                    { label: "Kaya kalium & magnesium", cls: "meta-green" },
+                    { label: "Ganda manfaat", cls: "meta-amber" },
+                ],
+                pros: [
+                    "Mengendalikan tekanan darah dan gula darah sekaligus",
+                    "Tinggi serat, kalium, magnesium — nutrisi penting untuk sensitivitas insulin",
+                    "Terbukti aman untuk berbagai usia dan kondisi",
+                    "Relatif mudah diterapkan dengan bahan makanan lokal",
+                ],
+                cons: [
+                    "Batasi natrium (garam) ketat yang butuh adaptasi lama",
+                    "Perlu lebih banyak pemantauan asupan mineral",
+                    "Tidak seoptimal diet GI rendah khusus untuk gula darah",
+                ],
+                info: [
+                    "Makanan utama: sayuran, buah, produk susu rendah lemak, biji-bijian",
+                    "Batasi: garam <2.300 mg/hari, gula tambahan, lemak jenuh",
+                    "Target kalori: 1.600–2.000 kkal/hari",
+                ],
+                durations: [
+                    { weeks: 4, label: "4 Minggu", badge: "", note: "Fase awal" },
+                    { weeks: 8, label: "8 Minggu", badge: "Populer", note: "Penyesuaian baik" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Hasil terlihat nyata" },
+                    { weeks: 24, label: "6 Bulan", badge: "", note: "Manfaat jangka panjang" },
+                ]
+            },
+            "plant-based": {
+                tag: "🌱 Plant-Based",
+                tagClass: "tag-plant-based",
+                recommended: false,
+                emoji: "🥦",
+                img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Serat sangat tinggi", cls: "meta-green" },
+                    { label: "Anti-oksidan kaya", cls: "meta-green" },
+                    { label: "Perlu perencanaan", cls: "meta-amber" },
+                ],
+                pros: [
+                    "Penurunan berat badan paling cepat di antara diet nabati",
+                    "Serat tinggi memperlambat penyerapan glukosa secara drastis",
+                    "Mengurangi risiko penyakit kardiovaskular secara bersamaan",
+                    "Peradangan tubuh turun signifikan dalam 4 minggu",
+                ],
+                cons: [
+                    "Risiko kekurangan B12, zat besi, dan zinc jika tidak direncanakan",
+                    "Protein nabati perlu dikombinasikan dengan cermat",
+                    "Tidak cocok untuk yang alergi kacang-kacangan",
+                    "Butuh suplemen B12 tambahan",
+                ],
+                info: [
+                    "Makanan utama: tahu, tempe, kacang merah, lentil, sayuran hijau, biji-bijian",
+                    "Hindari: daging, produk susu, telur (versi vegan) atau kurangi (vegetarian)",
+                    "Target kalori: 1.400–1.800 kkal/hari",
+                ],
+                durations: [
+                    { weeks: 4, label: "4 Minggu", badge: "", note: "Coba dulu" },
+                    { weeks: 8, label: "8 Minggu", badge: "", note: "Adaptasi cukup" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Hasil optimal" },
+                    { weeks: 24, label: "6 Bulan", badge: "Gaya hidup", note: "Perubahan mendalam" },
+                ]
+            },
+            "rendah-lemak": {
+                tag: "🥩 Rendah Lemak",
+                tagClass: "tag-rendah-lemak",
+                recommended: false,
+                emoji: "🍳",
+                img: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Penurun kolesterol", cls: "meta-blue" },
+                    { label: "Familiar & mudah", cls: "meta-green" },
+                    { label: "Perlu pemantauan", cls: "meta-amber" },
+                ],
+                pros: [
+                    "Mudah dipahami dan diterapkan oleh kebanyakan orang",
+                    "Menurunkan kolesterol LDL secara efektif",
+                    "Mendukung penurunan berat badan jika kalori terkontrol",
+                    "Banyak pilihan makanan tersedia di Indonesia",
+                ],
+                cons: [
+                    "Tidak selalu mengurangi gula darah secara langsung",
+                    "Produk 'rendah lemak' sering mengandung gula tambahan tinggi",
+                    "Lemak sehat (omega-3) juga ikut berkurang jika tidak selektif",
+                    "Kurang efektif untuk kontrol glukosa dibanding diet GI rendah",
+                ],
+                info: [
+                    "Makanan utama: dada ayam, ikan, putih telur, sayuran, biji-bijian",
+                    "Batasi: lemak hewani, gorengan, santan, kuning telur berlebih",
+                    "Target lemak: <30% dari total kalori harian",
+                ],
+                durations: [
+                    { weeks: 4, label: "4 Minggu", badge: "", note: "Awal perubahan" },
+                    { weeks: 8, label: "8 Minggu", badge: "Populer", note: "Adaptasi penuh" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Hasil terlihat" },
+                    { weeks: 24, label: "6 Bulan", badge: "", note: "Jangka panjang" },
+                ]
+            },
+            "nordic": {
+                tag: "🐟 Diet Nordic",
+                tagClass: "tag-nordic",
+                recommended: false,
+                emoji: "🐠",
+                img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=500&q=80",
+                pills: [
+                    { label: "Omega-3 tinggi", cls: "meta-blue" },
+                    { label: "Anti-inflamasi", cls: "meta-green" },
+                    { label: "Riset berkembang", cls: "meta-amber" },
+                ],
+                pros: [
+                    "Kaya asam lemak omega-3 dari ikan yang anti-inflamasi",
+                    "Biji-bijian utuh membantu stabilisasi gula darah",
+                    "Bukti klinis meningkat dari studi Eropa Utara",
+                    "Adaptasi tropikal memungkinkan dengan ikan lokal dan beras merah",
+                ],
+                cons: [
+                    "Banyak bahan asli tidak tersedia di Indonesia",
+                    "Riset pada populasi Asia masih terbatas",
+                    "Butuh kreativitas tinggi dalam adaptasi menu lokal",
+                    "Bisa mahal jika menggunakan bahan impor",
+                ],
+                info: [
+                    "Makanan utama: salmon/makarel, gandum hitam, blueberry, kol, kentang",
+                    "Adaptasi: ikan tongkol, beras merah, mangga, kangkung, ubi",
+                    "Target kalori: 1.600–2.000 kkal/hari",
+                ],
+                durations: [
+                    { weeks: 8, label: "8 Minggu", badge: "", note: "Adaptasi menu" },
+                    { weeks: 12, label: "12 Minggu", badge: "Direkomendasikan", note: "Hasil terlihat" },
+                    { weeks: 24, label: "6 Bulan", badge: "", note: "Optimal" },
+                    { weeks: 52, label: "1 Tahun", badge: "", note: "Gaya hidup baru" },
+                ]
+            }
+        };
+
+        let DIETS = []; // Akan diisi data dari Neo4j API
+        let activeDietId = null;
+        let selectedWeeks = null;
+
+        /* ── LOAD DATA DARI BACKEND NEO4J (VERSI LOCK DIET AKTIF) ── */
+            async function loadDietFromBackend() {
+                try {
+                    const response = await fetch('/api/get_program_diet');
+                    const resData = await response.json();
+
+                    if (resData.success && resData.data.length > 0) {
+
+                        const kaloriPersonalUser = resData.user_kalori;
+                        const statusRisikoUser = resData.status_risiko || "Normal";
+                        const pantanganUser = resData.pantangan || [];
+
+                        // logika kalimat 
+                        let kalimatDinamis = `Halo! Berdasarkan data kesehatanmu, `;
+
+                        // Sesuaikan berdasarkan status risiko
+                        if (statusRisikoUser.toLowerCase().includes("prediabetes")) {
+                            kalimatDinamis += `kamu terdeteksi memiliki risiko <span style="color:var(--r600); font-weight:bold;">Prediabetes</span>. Oleh karena itu, saya sangat merekomendasikan program diet yang rendah indeks glikemik dan kaya serat untuk membantu menstabilkan gula darahmu harian.`;
+                        } else if (statusRisikoUser.toLowerCase().includes("diabetes")) {
+                            kalimatDinamis += `kamu terdeteksi dalam kondisi <span style="color:var(--r700); font-weight:bold;">Diabetes</span>. Sangat disarankan untuk memilih program diet yang ketat dalam kontrol karbohidrat kompleks serta mendukung perbaikan sensitivitas insulin tubuhmu.`;
+                        } else {
+                            // sehat/normal
+                            kalimatDinamis += `kondisi tubuhmu terpantau <span style="color:var(--g700); font-weight:bold;">Normal/Sehat</span>. Program diet di bawah ini dapat kamu gunakan sebagai langkah preventif (pencegahan) terbaik agar terhindar dari risiko diabetes di masa depan.`;
+                        }
+
+                        // pantangan makanan
+                        if (pantanganUser.length > 0) {
+                            kalimatDinamis += ` Sistem juga mencatat kamu menghindari makanan: <span style="font-style:italic; font-weight:500;">${pantanganUser.join(', ')}</span>.`;
+                        }
+
+                        kalimatDinamis += ` Klik kartu untuk membaca detail kelebihan & risikonya sebelum memilih ya!`;
+
+                        // Terapkan kalimat ke element HTML
+                        const elemenTeks = document.getElementById("teks-rekomendasi-dinamis");
+                        if (elemenTeks) {
+                            elemenTeks.innerHTML = kalimatDinamis;
+                        }
+                        /* ──────────────────────────────────────── */
+
+
+                        // Proses render kartu diet seperti biasa
+                        DIETS = resData.data.map(item => {
+                            let matchedId = "low-gi";
+                            const lowerNama = item.nama.toLowerCase();
+                            if (lowerNama.includes("medite")) matchedId = "mediterranean";
+                            else if (lowerNama.includes("dash")) matchedId = "dash";
+                            else if (lowerNama.includes("plant")) matchedId = "plant-based";
+                            else if (lowerNama.includes("lemak")) matchedId = "rendah-lemak";
+                            else if (lowerNama.includes("nordic")) matchedId = "nordic";
+
+                            const template = DIET_TEMPLATES[matchedId];
+                            let infoPanduan = [...template.info];
+
+                            if (kaloriPersonalUser) {
+                                const indeksKalori = infoPanduan.findIndex(text => text.toLowerCase().includes("kalori"));
+                                if (indeksKalori !== -1) {
+                                    infoPanduan[indeksKalori] = `🎯 Target kalori personal Anda: ${kaloriPersonalUser.toLocaleString('id-ID')} kkal/hari (Disesuaikan dengan BMI/TDEE Anda)`;
+                                }
+                            }
+
+                            return {
+                                id: matchedId,
+                                name: item.nama,
+                                tagline: item.deskripsi,
+                                tag: template.tag,
+                                tagClass: template.tagClass,
+                                recommended: template.recommended,
+                                emoji: template.emoji,
+                                img: template.img,
+                                pills: template.pills,
+                                pros: template.pros,
+                                cons: template.cons,
+                                info: infoPanduan,
+                                durations: template.durations
+                            };
+                        });
+
+                        // 🆕 LOGIKA BARU: JIKA USER SEDANG MENJALANI DIET (LOCK TOMBOL)
+                        if (resData.sudah_ada_diet_aktif) {
+                            // Taruh box info peringatan di atas kalimat dinamis Anda
+                            if (elemenTeks) {
+                                elemenTeks.innerHTML = `
+                        <div style="background: #FFFBEB; border: 1px solid #FCD34D; color: #B45309; padding: 14px; border-radius: 12px; margin-bottom: 20px; font-weight: 500; font-size: 14px; text-align: left; line-height: 1.5;">
+                            ⚠️ Anda sedang terikat program aktif <b>${resData.nama_diet_aktif}</b>. 
+                            Selesaikan program ini dalam <b>${resData.sisa_hari_aktif} hari lagi</b> sebelum dapat mengganti atau mendaftar program baru.
+                        </div>
+                    ` + elemenTeks.innerHTML; // Menggabungkan banner dengan teks rekomendasi medis di bawahnya
+                            }
+
+                            // Jalankan fungsi pengunci setelah kartu-kartu selesai di-render ke HTML
+                            setTimeout(() => {
+                                // Ambil seluruh tombol pendaftaran diet (Silakan sesuaikan class '.btn-pilih-diet' dengan class tombol Anda jika berbeda)
+                                const semuaTombol = document.querySelectorAll('.btn-pilih-diet');
+                                semuaTombol.forEach(btn => {
+                                    btn.disabled = true;
+                                    btn.innerText = "Program Sedang Berjalan";
+                                    btn.style.backgroundColor = "#9CA3AF"; // Berubah warna abu-abu
+                                    btn.style.color = "#ffffff";
+                                    btn.style.cursor = "not-allowed";
+                                });
+                            }, 300); // diberi delay 300ms agar renderCards() selesai bekerja dulu
+                        }
+
+                    } else {
+                        console.warn("Koneksi gagal atau data Neo4j kosong, memuat struktur lokal.");
+                        DIETS = Object.keys(DIET_TEMPLATES).map(key => ({ id: key, name: key, ...DIET_TEMPLATES[key] }));
+                    }
+                } catch (error) {
+                    console.error("Gagal mengambil data program diet dari Flask:", error);
+                    DIETS = Object.keys(DIET_TEMPLATES).map(key => ({ id: key, name: key, ...DIET_TEMPLATES[key] }));
+                }
+
+                renderCards();
+            }
+            
+        /* ── RENDER CARDS ── */
+        function renderCards() {
+            const grid = document.getElementById("diet-grid");
+            if (!grid) return;
+
+            const savedDietId = localStorage.getItem("selectedDietId");
+
+            grid.innerHTML = DIETS.map((d, i) => {
+                const isActive = d.id === savedDietId ? 'active-card' : '';
+                return `
+                        <div class="diet-card reveal ${isActive}" style="animation-delay:${i * 0.07}s" id="card-${d.id}" onclick="openDetail('${d.id}')">
+                          <div class="card-img-wrap">
+                            <div class="card-img-fallback">${d.emoji}</div>
+                            ${d.img ? `<img src="${d.img}" alt="${d.name}" onerror="this.remove()">` : ''}
+                            <span class="card-tag ${d.tagClass}">${d.tag}</span>
+                            ${d.recommended ? `<span class="recommended-badge">✦ Disarankan</span>` : ''}
+                          </div>
+                          <div class="card-body">
+                            <div class="card-name">${d.name}</div>
+                            <div class="card-tagline">${d.tagline}</div>
+                            <div class="card-meta">
+                              ${d.pills.map(p => `<span class="meta-pill ${p.cls}">${p.label}</span>`).join('')}
+                            </div>
+                            <div class="card-actions">
+                              <button class="btn-detail" onclick="event.stopPropagation();openDetail('${d.id}')">📖 Detail & Risiko</button>
+                              <button class="btn-ambil" onclick="event.stopPropagation();openDurasi('${d.id}')">Ambil Program →</button>
+                            </div>
+                          </div>
+                        </div>
+                    `;
+            }).join('');
+            observeReveal();
+        }
+
+        /* ── SCROLL REVEAL ── */
+        function observeReveal() {
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+            }, { threshold: .1 });
+            document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+        }
+
+        /* ── DETAIL MODAL ── */
+        function openDetail(id) {
+            const d = DIETS.find(x => x.id === id);
+            if (!d) return;
+            activeDietId = id;
+
+            document.getElementById("md-img-area").innerHTML = d.img
+                ? `<img class="md-img" src="${d.img}" alt="${d.name}">`
+                : `<div class="md-img-fallback">${d.emoji}</div>`;
+
+            const tagEl = document.getElementById("md-tag");
+            tagEl.textContent = d.tag;
+            tagEl.className = `md-tag ${d.tagClass}`;
+
+            document.getElementById("md-name").textContent = d.name;
+            document.getElementById("md-tagline").textContent = d.tagline;
+            document.getElementById("md-pills").innerHTML = d.pills.map(p => `<span class="meta-pill ${p.cls}">${p.label}</span>`).join('');
+
+            document.getElementById("md-sections").innerHTML = `
+                    <div class="md-section pros">
+                      <div class="md-section-title">✅ Kelebihan & Manfaat</div>
+                      <div class="md-list">${d.pros.map(p => `<div class="md-list-item"><span class="icon">•</span><span>${p}</span></div>`).join('')}</div>
+                    </div>
+                    <div class="md-section cons">
+                      <div class="md-section-title">⚠️ Kekurangan & Risiko</div>
+                      <div class="md-list">${d.cons.map(c => `<div class="md-list-item"><span class="icon">•</span><span>${c}</span></div>`).join('')}</div>
+                    </div>
+                    <div class="md-section info">
+                      <div class="md-section-title">ℹ️ Panduan Makanan</div>
+                      <div class="md-list">${d.info.map(i => `<div class="md-list-item"><span class="icon">•</span><span>${i}</span></div>`).join('')}</div>
+                    </div>
+                `;
+
+            document.getElementById("btn-md-ambil").onclick = () => { closeDetail(); openDurasi(id); };
+
+            const ov = document.getElementById("modal-detail");
+            ov.classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeDetail() {
+            document.getElementById("modal-detail").classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        /* ── DURASI MODAL ── */
+        function openDurasi(id) {
+            const d = DIETS.find(x => x.id === id);
+            if (!d) return;
+            activeDietId = id;
+            selectedWeeks = null;
+            document.getElementById("btn-confirm").disabled = true;
+
+            document.getElementById("dur-diet-name").textContent = d.name;
+            document.getElementById("dur-options").innerHTML = d.durations.map(du => `
+                    <div class="dur-option" data-weeks="${du.weeks}" onclick="selectDur(this,${du.weeks})">
+                      ${du.badge ? `<div class="dur-badge">${du.badge}</div>` : ''}
+                      <div class="dur-weeks">${du.label}</div>
+                      <div class="dur-label">${du.weeks >= 52 ? '±' + (du.weeks / 52).toFixed(0) + ' tahun' : du.weeks + ' minggu'}</div>
+                      ${du.note ? `<div class="dur-note">${du.note}</div>` : ''}
+                    </div>
+                `).join('');
+
+            closeDetail();
+            document.getElementById("modal-durasi").classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function selectDur(el, weeks) {
+            document.querySelectorAll('.dur-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedWeeks = weeks;
+            document.getElementById("btn-confirm").disabled = false;
+        }
+
+        function closeDurasi() {
+            document.getElementById("modal-durasi").classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        /* ── HUBUNGKAN & SIMPAN PILIHAN DIET KE BACKEND NEO4J ── */
+        async function confirmProgram() {
+                const MASKOT_SUKSES_URL = "{{ url_for('static', filename='assets/senang.png') }}";
+                const MASKOT_GAGAL_URL = "{{ url_for('static', filename='assets/marah.png') }}";
+
+                const d = DIETS.find(x => x.id === activeDietId);
+                if (!d || !selectedWeeks) return;
+                closeDurasi();
+
+                // 1. Inisialisasi durLabel di paling atas agar aman digunakan kapan saja
+                const durLabel = selectedWeeks >= 52 ? `${selectedWeeks / 52} tahun` : `${selectedWeeks} minggu`;
+
+                // Cari perkiraan target kalori harian dari info teks template
+                let targetKaloriHarian = 1800;
+                const stringKalori = d.info.find(text => text.toLowerCase().includes("kalori"));
+                if (stringKalori) {
+                    const cocokAngka = stringKalori.match(/\d[\d.,]*/g);
+                    if (cocokAngka && cocokAngka.length > 0) {
+                        targetKaloriHarian = parseInt(cocokAngka[cocokAngka.length - 1].replace('.', ''));
+                    }
+                }
+
+                try {
+                    const payload = {
+                        nama_diet: d.name,
+                        durasi: `${selectedWeeks} Minggu`,
+                        target_kalori: targetKaloriHarian
+                    };
+
+                    const response = await fetch('/api/pilih_program_diet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const resJson = await response.json();
+
+                    if (response.ok) {
+                        // 🟢 JIKA PENDAFTARAN SUKSES (AKUN BARU / TIDAK ADA DIET AKTIF)
+
+                        // Tampilkan toast hitam di bawah layar
+                        showToast(`Program "${d.name}" (${durLabel}) berhasil disimpan ke profil kesehatan Anda!`);
+
+                        // Simpan data di LocalStorage client
+                        localStorage.setItem("selectedDietId", activeDietId);
+                        localStorage.setItem("selectedWeeks", selectedWeeks);
+
+                        // Perbarui visual kartu diet
+                        document.querySelectorAll('.diet-card').forEach(c => c.classList.remove('active-card'));
+                        const card = document.getElementById('card-' + activeDietId);
+                        if (card) card.classList.add('active-card');
+
+                        // Tampilkan SweetAlert sukses
+                        Swal.fire({
+                            title: 'Berhasil!',
+                            imageUrl: MASKOT_SUKSES_URL,
+                            text: resJson.message || "Berhasil mendaftar ke program diet!",
+                            icon: 'success',
+                            confirmButtonColor: '#3085d6'
+                        }).then(() => {
+                            // Arahkan ke halaman utama setelah klik OK agar dashboard ter-update
+                            location.href = "/";
+                        });
+
+                    } else {
+                        // 🔴 JIKA PENDAFTARAN GAGAL (USER MASIH PUNYA DIET AKTIF)
+                        // Di sini kita HANYA memunculkan SweetAlert Error, tanpa toast sukses, tanpa redirect halaman!
+                        Swal.fire({
+                            title: 'Pendaftaran Gagal',
+                            imageUrl: MASKOT_GAGAL_URL,
+                            text: resJson.message || "Anda masih memiliki program diet yang aktif.",
+                            icon: 'error',
+                            confirmButtonColor: '#d33'
+                        });
+                    }
+
+                    if (!resJson.success) {
+                        console.error("Gagal sync ke Neo4j:", resJson.message);
+                    }
+                } catch (err) {
+                    console.error("Terjadi error network ke API Flask:", err);
+                }
+            }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            if (!t) return;
+            document.getElementById("toast-msg").textContent = msg;
+            t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 3200);
+        }
+
+        /* ── CLOSE ON OVERLAY CLICK ── */
+        document.getElementById("modal-detail").addEventListener("click", e => { if (e.target === e.currentTarget) closeDetail(); });
+        document.getElementById("modal-durasi").addEventListener("click", e => { if (e.target === e.currentTarget) closeDurasi(); });
+
+        /* ── NAV AUTH INTERACTION ── */
+        (function () {
+            const uid = localStorage.getItem("userId");
+            if (!uid) return;
+            const a = document.getElementById("auth-buttons");
+            if (!a) return;
+            a.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:7px;">
+                        <span style="font-size:.8rem;font-weight:600;background:var(--g50);border:1px solid rgba(16,185,129,.25);color:var(--g700);padding:5px 13px;border-radius:999px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${uid}</span>
+                        <button onclick="if(confirm('Keluar dari PrediaBeat?')){localStorage.clear();location.href='/logout'}" style="font-size:.8rem;font-weight:700;background:var(--r50);border:1px solid rgba(239,68,68,.2);color:var(--r600);padding:5px 13px;border-radius:999px;cursor:pointer;">Keluar</button>
+                    </div>`;
+        })();
+
+        // Pemicu inisialisasi awal mengambil data gabungan Neo4j
+        loadDietFromBackend();
+    </script>
+</body>
+
+</html>
