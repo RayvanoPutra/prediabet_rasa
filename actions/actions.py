@@ -6,13 +6,14 @@ from rasa_sdk.forms import ValidationAction
 from rasa_sdk.events import SlotSet, FollowupAction
 from neo4j import GraphDatabase
 import datetime
+import os
 
 # =====================================================================
 # KONFIGURASI DATABASE NEO4J
 # =====================================================================
-NEO4J_URI = "bolt://127.0.0.1:7687"
-NEO4J_USER = "neo4j"
-NEO4J_PASSWORD = "Db_202605"
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j+s://bf212f1a.databases.neo4j.io")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "UGPEp1J1UH9QXgTfFq9dRfEObfBeuR-XRR4-lud0_-s")
 
 # =====================================================================
 # FUNGSI UTILITAS: MENDAPATKAN USER ID ASLI DARI FRONTEND
