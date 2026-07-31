@@ -44,10 +44,11 @@ app.secret_key = "kunci_rahasia_prediabeat_2026"
 # lokasi instalasi Tesseract
 pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 
+
 # Konfigurasi Koneksi Neo4j
-URI = "neo4j://127.0.0.1:7687"
-USERNAME = "neo4j"
-PASSWORD = "Db_202605"
+URI = os.getenv("NEO4J_URI", "neo4j+s://bf212f1a.databases.neo4j.io")
+USERNAME = os.getenv("NEO4J_USER", "neo4j")
+PASSWORD = os.getenv("NEO4J_PASSWORD", "UGPEp1J1UH9QXgTfFq9dRfEObfBeuR-XRR4-lud0_-s")
 
 
 
